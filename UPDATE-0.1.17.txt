@@ -1,0 +1,9 @@
+LokalShorts Kitty Web 0.1.17
+
+Programm beenden. ZIP direkt in den bestehenden Programmordner entpacken und Dateien ueberschreiben. Update-Web.cmd doppelklicken, anschliessend Start.cmd oder Start-LAN.cmd starten. Keine PowerShell-Eingaben.
+
+C2A Overlay: Standardmaessig bei neu gerenderten Clips aktiv, letzte 5 Sekunden, kurze Einblendung; pro Clip abschaltbar und Dauer einstellbar. Bereits exportierte Videos bleiben unveraendert.
+Hook Title: Eigener Editor-Reiter, Text im Vorschauvideo ziehen, Schrift/Farbe/Hintergrund/Deckkraft/Ausrichtung/Kontur/Schatten/Dauer einstellen. Update preview rendert die echte Vorschau.
+
+Bei zusammengesetzten Sport-Reels koennen bereits eingebrannte Overlays in den Teilclips sichtbar bleiben.
+Der vollstaendige Windows-Web-Build erfolgt beim Update.

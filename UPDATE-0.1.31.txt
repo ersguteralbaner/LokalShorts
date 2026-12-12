@@ -1,0 +1,8 @@
+LokalShorts Kitty Web 0.1.31 – Render-Optimierung
+- Hook-only-Edits brauchen keinen eigenen A/V-Zwischenrender mehr.
+- Automatischer Hook und C2A werden gemeinsam im letzten Pass eingebrannt. Captions, Bildwasserzeichen und komplexe Layouts behalten ihre bisherigen Pfade.
+- NVIDIA: direkte CUDA-Decodierung/NVENC bei kompatiblen 8-bit-4:2:0-Quellen; CUDA-Lanczos-Skalierung bei einfachen Fit-to-Canvas-Graphen. Bei Fehlern Standardpfad, ggf. CPU-Encoder.
+- Freier VRAM begrenzt Render-Worker beim Batchstart (konservative Schätzung); konfigurierte Obergrenze bleibt erhalten.
+- Laufzeit und tatsächlich verwendeter Renderpfad werden im Terminal protokolliert.
+- Komplexe Gaming-/Split-/Blur-/ASS-Filter bleiben CPU-basiert, GPU-Encoding bleibt verfügbar.
+- Kein GPU-Benchmark auf RTX 4090 in der Testumgebung möglich.

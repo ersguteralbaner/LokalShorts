@@ -1,0 +1,11 @@
+0.1.25 – TikTok Manager (Beta)
+Kumulatives Update ab 0.1.8. TikTok Manager getrennt vom YT Manager.
+Einmalig im TikTok Manager autotok 2.1.0 und Chromium installieren, danach Konto per Browser/QR-Code verbinden.
+Nur auf http://127.0.0.1:43116 bzw. localhost nutzbar; kein Zugriff über das passwortfreie LAN.
+Fertige MP4-Clips aus dem Clip Editor hinzufügen, Beschreibung/Hashtags, Konto, Sichtbarkeit und Zeit einstellen, dann Uploads starten.
+Privat ist Standard. Zeitplanung 16 Minuten bis 10 Tage, sofern TikTok sie akzeptiert.
+Bei unklarem Uploadstatus keine automatische Wiederholung; Warteschlange stoppt.
+Autotok ist eine inoffizielle Schnittstelle, TikTok kann Konten einschränken. Nur eigene oder freigegebene Inhalte hochladen.
+Autotok: https://github.com/makiisthenes/TiktokAutoUploader (AGPL-3.0).
+Tests mit simulierten SDK-Antworten; echte Anmeldung und Upload sowie Windows-Frontend-Build nicht durchgeführt.
+Installation: Programm schließen, ZIP direkt in App-Ordner entpacken und überschreiben, Update-Web.cmd ausführen.

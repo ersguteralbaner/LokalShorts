@@ -1,0 +1,4 @@
+LokalShorts Kitty Web 0.1.20
+
+C2A-Standard: Sparkle, 100 % Lautstaerke. Gespeicherte Clip-Einstellungen bleiben erhalten.
+Programm beenden, ZIP im App-Ordner entpacken, Dateien ueberschreiben, Update-Web.cmd ausfuehren.

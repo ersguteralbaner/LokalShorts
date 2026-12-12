@@ -1,0 +1,15 @@
+LokalShorts Kitty Web 0.1.39
+
+LokalShorts beenden. Das ZIP neben Start.cmd entpacken und die
+mitgelieferten Dateien ersetzen. Danach Start.cmd starten.
+Das Update eignet sich für 0.1.35 bis 0.1.38.
+
+Automatische Hooks stehen bevorzugt oberhalb der Köpfe, mit einem
+Randabstand von mindestens 8,5 Prozent der Bildhöhe. In gestapelten
+Webcam- und Reaction-Layouts wird zuerst die tatsächliche Trennlinie geprüft.
+Der Titel ist größer und darf breiter umbrechen. Bei einem Konflikt mit
+einem erkannten Gesicht sucht die App eine freie Stelle. Findet sie keine,
+bleibt der Titel als Vorschlag im Editor verfügbar.
+
+Für bereits gerenderte Clips im Editor unter Hook Title auf
+„Hook automatisch platzieren und rendern“ klicken.

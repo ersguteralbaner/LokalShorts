@@ -1,0 +1,6 @@
+LokalShorts Kitty Web 0.1.26 – Dauerhafter Smart Hook
+- Neue KI-Hooks: dauerhaft sichtbar, kompakter YouTube-Stil, feste automatische Position.
+- Lokale Bildanalyse auf mehreren Frames des fertigen Hochkantclips: Kopfbereiche, Split-Kanten, Bilddetails/Bewegung, Untertitel-, CTA-, Branding- und Shorts-Sicherheitsbereiche.
+- Automatisch ermittelte Position wird gespeichert. Editor: freie Position, Dauer und Design wie bisher. Bestehende Clip-Einstellungen bleiben unverändert.
+- TikTok Manager und seine Upload-Routen deaktiviert; vorhandene Kontodaten und Warteschlange bleiben auf dem PC. Bereits bei TikTok selbst geplante Beiträge werden nicht storniert.
+- Automatische Positionierung ist eine Heuristik und verwendet Stichproben, keine Garantie für verdeckungsfreie Platzierung. Ein zusätzlicher Video-Encode für neu generierte Smart Hooks.

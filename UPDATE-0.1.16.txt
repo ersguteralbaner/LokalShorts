@@ -1,0 +1,9 @@
+LokalShorts Kitty Web 0.1.16 – kumulatives Update
+
+- Senden heißt jetzt YT Manager.
+- Clip-Auswahl: farbiger Statusstreifen mit YouTube-Symbol statt Senden-Schaltfläche für bereits übergebene Clips.
+- Zum Upload bereit in YT Manager, Upload läuft / wartet, eingeplant, übergeben, Status prüfen.
+- Bestehende Warteschlange und Upload-Historie bleiben unverändert.
+
+Programm beenden. ZIP im bestehenden Programmordner entpacken und überschreiben. Update-Web.cmd ausführen und Programm starten.
+17 Sendelisten-Tests bestanden, 5 TSX-Transpilierungen erfolgreich. Vollständiger Frontend-Build auf Windows erforderlich.

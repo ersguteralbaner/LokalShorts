@@ -1,0 +1,25 @@
+LokalShorts Kitty Web 0.1.36
+
+Voraussetzung ist eine vollständige Installation von 0.1.35.
+Beende LokalShorts, entpacke dieses ZIP direkt in den App-Ordner neben
+Start.cmd und ersetze die mitgelieferten Dateien. Die Web-Oberfläche
+ist bereits gebaut. Starte die App mit Start.cmd oder Start-LAN.cmd.
+Der Start prüft das Versionsmanifest und die FFmpeg-Schnittfunktion.
+
+Gaming / Reaction
+- CUDA-Overlays verwenden einheitliches YUV420P auf demselben CUDA-Gerät.
+  Die Arbeitsfläche behält zwischen den Overlays ihre ausgerichteten Maße.
+  Nach dem Download wird das sichtbare Bild auf 1080 × 1920 geschnitten.
+- FFmpeg-Prozesse teilen sich den CUDA-Kernel-Cache. Eine vorhandene
+  CUDA-Cache-Konfiguration wird weiter verwendet.
+- Der automatische Wechsel zu CPU-Filtern und bei Bedarf CPU-Encoding bleibt aktiv.
+
+Clip-Auswahl
+- Die Schnittprüfung liest standardmäßig bis zu 45 Sekunden zusätzlichen
+  Kontext auf jeder Seite, soweit der jeweilige Eingabeabschnitt reicht.
+- Setup, Pointe oder Auflösung und die unmittelbare Reaktion fließen in
+  die Wahl ein. Fehlt ein vollständiger Schnitt im Längenbereich, entfällt der Clip.
+- Mindest- und Höchstdauer sind im Einzelvideo, im Warteschlangenauftrag und
+  bei Live-Aufnahmen einstellbar. 60s+ beginnt mit 61–180 Sekunden.
+- Für automatische Whisper-Auswahl verwendet Kitty Web Whisper Large v3.
+  Die gespeicherte Gemma-/LLM-Auswahl und explizite Whisper-Auswahl werden weiter gelesen.

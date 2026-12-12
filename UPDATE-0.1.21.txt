@@ -1,0 +1,3 @@
+0.1.21: Deutsche KI-Hook-Titel (3–5 Wörter), YouTube Shorts Hook-Stil mit abgerundetem Hintergrund, Live-Retry-Anzeige und schnelle Wiederholungen.
+Neue Clips: 3 Sekunden Hook, wenn ein gültiger KI-Vorschlag vorliegt. Vorhandene Clips unverändert.
+Update-Web.cmd wie gewohnt ausführen.

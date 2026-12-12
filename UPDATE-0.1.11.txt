@@ -1,0 +1,9 @@
+LokalShorts Kitty Web 0.1.11 - gezielter Hotfix fuer 0.1.10
+
+Korrigiert ModelsInfo und GET /models. Erhaelt die vorhandenen ModelSwitcher-, Dashboard- und Models-Seiten. Wasserzeichen und End-Card-Entfernung bleiben unveraendert.
+
+Voraussetzung: 0.1.10 bereits entpackt (auch wenn Update-Web.cmd fehlgeschlagen ist).
+1. App beenden.
+2. ZIP direkt in den vorhandenen Programmordner entpacken und Dateien ueberschreiben.
+3. Update-Web.cmd erneut ausfuehren.
+4. Start.cmd oder Start-LAN.cmd starten, Browser mit Strg+F5 aktualisieren.

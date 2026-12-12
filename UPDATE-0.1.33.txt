@@ -1,0 +1,4 @@
+LokalShorts Kitty Web 0.1.33
+- Dashboard: WoopSocial-Werbebanner und Spendenbanner entfernt.
+- Freigewordener Platz steht der Video-/Aktivitaetsansicht und dem Assistant zur Verfuegung.
+- Upload-Funktionen, Lizenz und NOTICE bleiben unveraendert.

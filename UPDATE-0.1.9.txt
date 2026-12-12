@@ -1,0 +1,9 @@
+LokalShorts Kitty Web 0.1.9 - End Card entfernt
+
+1. App beenden.
+2. Inhalt dieser ZIP direkt in den vorhandenen LokalShorts-Kitty-Web-0.1.8-Ordner entpacken und Dateien ueberschreiben.
+3. Update-Web.cmd ausfuehren.
+4. Start.cmd oder Start-LAN.cmd ausfuehren.
+5. Browser mit Strg+F5 aktualisieren.
+
+Die ZIP enthaelt keine Benutzereinstellungen, Projekte, Modelle oder exportierten Videos. Das Update entfernt nur den alten Outro-Eintrag aus settings.yaml und die mitgelieferten End-Card-Dateien aus assets/outro. Bereits gerenderte Videos werden nicht geaendert.

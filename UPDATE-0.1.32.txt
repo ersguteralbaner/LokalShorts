@@ -1,0 +1,6 @@
+LokalShorts Kitty Web 0.1.32 – KI-Modellauswahl
+- Standardmodell für neue Installationen: gemma4:12b.
+- Alte unmarkierte gemma:7b-Konfiguration beim Start gezielt auf gemma4:12b umstellen; alle übrigen Einstellungen bleiben erhalten.
+- Explizit ausgewähltes KI-Modell speichern, auch über Neustarts und neue Jobs hinweg. Ein Download allein ersetzt keine explizite Auswahl.
+- Bei nicht vorhandenem Modell: bestehende temporäre Fallback-Logik, bevorzugt Gemma 4 12B. Keine automatische Installation von Gemma 7B.
+- Kumulatives Update enthält keine settings.yaml, um bestehende Einstellungen zu schützen. Komplettversion nur für Neuinstallation oder nach Sicherung der eigenen Einstellungen.

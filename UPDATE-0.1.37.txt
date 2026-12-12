@@ -1,0 +1,11 @@
+LokalShorts Kitty Web 0.1.37
+
+Update für die installierte Version 0.1.36. LokalShorts beenden,
+das ZIP direkt in den App-Ordner neben Start.cmd entpacken und
+die mitgelieferten Dateien ersetzen. Danach Start.cmd starten.
+Persönliche Einstellungen, Transkripte und die Clip-Bibliothek bleiben erhalten.
+
+Die Schnittprüfung bündelt Kandidaten nach Umfang der Anfrage. Meldet
+Ollama trotzdem ein zu kleines Kontextfenster, prüft sie kleinere Gruppen.
+Fehlt ein Kandidat in der Modellantwort, wird er einzeln erneut angefragt.
+Der Kontext je Kandidat und das gewählte Modell bleiben erhalten.

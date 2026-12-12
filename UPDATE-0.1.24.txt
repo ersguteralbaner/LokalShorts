@@ -1,0 +1,4 @@
+0.1.24 – Kumulatives Update / Versionspruefung
+Enthaelt 0.1.22 und 0.1.23, inklusive dynamischer Hook-Zeilenboxen.
+Pruefsummen und Versionskennungen aktualisiert.
+Programm beenden, ZIP direkt in den bestehenden App-Ordner entpacken, Dateien ueberschreiben, Update-Web.cmd doppelklicken.

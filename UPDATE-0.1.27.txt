@@ -1,0 +1,5 @@
+LokalShorts Kitty Web 0.1.27 – Live Mindestdauer
+- Neue Live-Aufnahmen und gespeicherte Kanäle: einstellbare Mindestdauer pro Clip, Standard 60s. Änderungen gespeicherter Kanäle gelten ab dem nächsten Aufnahmestart.
+- Beide Analysemodi erhalten die Mindestdauer; der Maximalwert wird bei Bedarf bis 180s erhöht (bei 60s normalerweise 90s).
+- Zu kurze Kandidaten werden an vorhandenen Transkriptgrenzen erweitert, soweit möglich, oder ausgelassen. Mindestanzahl ist keine Garantie für ausreichend geeignetes Material.
+- Keine blockübergreifende Analyse, keine Änderung bestehender Clips, alter Aufnahmen oder bereits wartender Aufträge.

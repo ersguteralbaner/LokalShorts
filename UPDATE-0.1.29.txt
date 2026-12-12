@@ -1,0 +1,5 @@
+LokalShorts Kitty Web 0.1.29
+- Video direkt im Clips-Auswahlmenü per × löschen, mit Bestätigung.
+- Löscht zugehörige lokale Clips, MP4-Quelle und abgeschlossenen TS-Liveblock; benachbarte Abschnitte bleiben erhalten.
+- Aktive/queued Aufträge und Uploads blockieren die Löschung.
+- Exportierte Dateien außerhalb der Bibliothek und veröffentlichte Videos bleiben erhalten.

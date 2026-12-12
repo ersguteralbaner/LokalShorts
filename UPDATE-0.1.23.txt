@@ -1,0 +1,4 @@
+LokalShorts Kitty Web 0.1.23
+- Hook-Title im kompakten Shorts-Stil nutzt nun dynamische, separate Hintergrundboxen pro Zeile.
+- Dadurch wird bei Zeilenumbrüchen weniger Bild verdeckt.
+- Live-Vorschau im Editor angepasst.

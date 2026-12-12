@@ -1,0 +1,39 @@
+LokalShorts Kitty Web 0.1.40 · Komplettversion
+
+Installation in einem neuen Ordner
+
+1. Das ZIP vollständig entpacken und den entpackten Ordner öffnen.
+2. Unter Windows Python 3.11 oder 3.12 (64 Bit) sowie Node.js 22 oder neuer
+   bereitstellen. Für die lokale KI wird Ollama separat installiert.
+3. Setup.cmd einmal ausführen. Das Setup richtet die Python-Umgebung ein,
+   installiert Abhängigkeiten und lädt fehlende Laufzeitdateien nach.
+   Dafür ist eine Internetverbindung erforderlich.
+4. Bei Bedarf in einem Terminal das Standardmodell laden:
+      ollama pull gemma4:12b
+5. Start.cmd ausführen. Die App öffnet sich im Browser.
+
+Mit vorhandenem Material weiterarbeiten
+
+Bei geschlossenen LokalShorts-Instanzen kann der eigene Ordner Projekte
+in die neue Installation übernommen werden, zusammen mit config/settings.yaml.
+Wenn Windows beim Start noch auf einen alten Ordner verweist, den Eintrag
+paths.data_dir in den Einstellungen prüfen. Einige Bibliothekseinträge
+können absolute Dateipfade besitzen. Die Originalinstallation beim Umzug
+aufbewahren und dort erst aufräumen, wenn alle Clips am neuen Ort lesbar sind.
+
+Quellcode außerhalb von Codex bearbeiten
+
+Der Ordner enthält Python- und TypeScript-Quellen, Abhängigkeitslisten,
+das gebaute Web-Frontend und Tests. Für Änderungen am Frontend aus dem
+Unterordner ui ausführen:
+    npm.cmd run typecheck:web
+    npm.cmd run build:web
+
+Nach eigenen Änderungen an geprüften Dateien oder nach einem neuen Build
+im Hauptordner die Prüfsummen für die eigene Arbeitskopie aktualisieren:
+    .venv\Scripts\python.exe -m scripts.refresh_local_web_manifest
+
+Danach mit Start.cmd wie gewohnt starten. Das Skript aktualisiert die
+Prüfsummen im lokalen WEB-RELEASE.json. Die Versionsprüfung bleibt aktiv.
+
+

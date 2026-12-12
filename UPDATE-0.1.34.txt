@@ -1,0 +1,5 @@
+LokalShorts Kitty Web 0.1.34
+- Gaming/Reaction: experimenteller CUDA-Pfad fuer rechteckige Layouts mit NVDEC, CUDA-Skalierung und CUDA-Overlay, NVENC. CPU-Zuschnitt, Blur-Vorbereitung und libass bleiben erhalten. Bei Fehlern unveraenderter CPU-Filterpfad, ggf. CPU-Encoder.
+- Renderblock: gemessene systemweite CPU/GPU/NVENC/NVDEC-Auslastung und VRAM (soweit NVML verfuegbar), Durchschnitt/Spitze und reale Blockdauer.
+- Optional Benchmark-Gaming.cmd: identisches kurzes Testvideo mit 3, 4, 5, 6 Workern, CPU-Filter vs. CUDA bevorzugt. Keine automatische Aenderung der Worker-Einstellung. Testausgaben werden temporaer gespeichert und entfernt; vorab andere Renderauftraege beenden. Kein Benchmark der gesamten KI-Pipeline.
+- 81 Tests bestanden; 1 echter GPU-Test mangels NVIDIA-GPU in der Testumgebung uebersprungen. GPU-Geschwindigkeit und Windows-Build vor Ort pruefen.

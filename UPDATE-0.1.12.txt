@@ -1,0 +1,12 @@
+LokalShorts Kitty Web 0.1.12 - TalkNet-Audioreparatur
+
+Voraussetzung: Version 0.1.11.
+1. App beenden.
+2. ZIP direkt in den vorhandenen Programmordner entpacken und Dateien ueberschreiben.
+3. Repair-TalkNet.cmd doppelklicken (keine PowerShell-Eingabe, kein Frontend-Neubau).
+4. Start.cmd oder Start-LAN.cmd starten.
+Alternativ Update-Web.cmd ausfuehren; es repariert TalkNet ebenfalls.
+
+SciPy wird explizit in requirements.txt aufgefuehrt. Bei Setup, Update und jedem normalen Start wird die MFCC-Berechnung geprueft. Nur bei fehlerhafter Pruefung werden die zwei Audioabhaengigkeiten per pip in der lokalen .venv nachinstalliert und erneut getestet. Fuer fehlende Pakete wird Internet benoetigt. Keine Neuinstallation von CUDA/PyTorch und keine Aenderung an Projekten oder Einstellungen.
+
+Der Test prueft die Audio-Features, nicht die TalkNet-Modellgewichte oder die vollstaendige Sprechererkennung auf Ihrer GPU. Bei einem neuen Podcast-Clip sollte der bisherige SciPy-Importfehler verschwinden.

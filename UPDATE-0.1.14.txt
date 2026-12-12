@@ -1,0 +1,7 @@
+LokalShorts Kitty Web 0.1.14 - Senden: Vorschau und Upload-Daten
+
+Kumulatives Update ab 0.1.8: Programm beenden, ZIP direkt in den vorhandenen Programmordner entpacken und Dateien ueberschreiben. Update-Web.cmd doppelklicken, anschliessend Start.cmd oder Start-LAN.cmd starten. Browser Strg+F5. Keine PowerShell-Eingaben.
+
+Senden: Clip anklicken, rechts fertig gerendertes Video abspielen, Titel, Beschreibung und Tags ansehen und vor dem Upload bearbeiten. Upload-Daten speichern; Aenderungen gelten nur fuer Senden, nicht fuer den Originalclip. Tags werden auch als Hashtags verwendet (bestehende Limits, Kanal-Hashtag und allgemeiner Beschreibungstext bleiben). Bereits eingeplante Uploads sind nicht editierbar. Entfernen mit Bestaetigung loescht nur den Eintrag, nicht die Videodatei oder YouTube-Videos. Laufende Uploads zuerst in Upload-Verwaltung abbrechen. Restliche geplante Zeitpunkte werden neu berechnet, solange noch nicht hochgeladen wurde.
+
+Bestehende Sendelisten werden automatisch migriert. Alle Aenderungen aus 0.1.13 bleiben enthalten. Lokale API- und Regressionstests bestanden; TS/TSX-Syntax transpiliert. Kein echter YouTube-Upload, kein vollstaendiger React-Build in dieser Umgebung; dieser erfolgt durch Update-Web.cmd.

@@ -1,0 +1,3 @@
+0.1.22 – Kompakter YouTube-Shorts-Hook
+Neue Standardwerte: Arial Bold 54, Innenabstand 8, Radius 12, max. Breite 76 %. Vorhandene individuelle Hooks bleiben erhalten; im Editor YouTube Shorts – kompakt wählen und neu rendern.
+Installation: Programm beenden, ZIP im bestehenden Ordner entpacken, Update-Web.cmd ausführen.

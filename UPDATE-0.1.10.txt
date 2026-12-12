@@ -1,0 +1,11 @@
+LokalShorts Kitty Web 0.1.10 - Standard-Wasserzeichen
+
+Neue Clips: @ersguteralbaner, Arial Black, 42, weiss, Schatten, 85% Deckkraft, 6% Randabstand, beweglich (Seitenwechsel alle 3,4 Sekunden). Individuelle Wasserzeichen und ausgewaehlte Branding-Profile behalten Vorrang. Alte Clips werden nicht automatisch neu gerendert. Die Clips-Kitty-End-Card bleibt entfernt.
+
+1. App beenden.
+2. Inhalt dieser ZIP direkt in den vorhandenen Programmordner entpacken und Dateien ueberschreiben.
+3. Update-Web.cmd ausfuehren.
+4. Start.cmd oder Start-LAN.cmd ausfuehren.
+5. Browser mit Strg+F5 aktualisieren.
+
+Kumulatives Update ab 0.1.8. Keine Benutzereinstellungen, Projekte, Modelle oder exportierten Videos werden mitgeliefert oder ersetzt.

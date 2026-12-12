@@ -1,0 +1,4 @@
+LokalShorts Kitty Web 0.1.19
+Kumulatives Update: C2A Sound-Auswahl und direkte Hoerproben.
+Programm beenden, ZIP im bestehenden App-Ordner entpacken und Dateien ueberschreiben. Update-Web.cmd doppelklicken.
+Soft Pop bleibt Standard; Auswahl pro Clip, Lautstaerke und Schalter wie bisher.

@@ -1,0 +1,6 @@
+LokalShorts Kitty Web 0.1.28
+- Captions im Editor auf dem Video per Maus frei verschieben.
+- Position Custom mit X/Y-Koordinaten, Presets Top/Middle/Bottom bleiben.
+- Export und Render-Vorschau uebernehmen Position, auch bei Wort-Highlight.
+- Smart Hook Placement beruecksichtigt benutzerdefinierte Caption-Position.
+- Bereits gerenderte Videos erfordern Apply / erneuten Render.

@@ -1,0 +1,478 @@
+{
+  "added": [
+    "README-DE.md",
+    "Repair-Whisper.cmd",
+    "Repair-Whisper.ps1",
+    "Setup.cmd",
+    "Setup.ps1",
+    "Start-LAN.cmd",
+    "Start-Web.ps1",
+    "Start.cmd",
+    "Update-Web.cmd",
+    "Update-Web.ps1",
+    "Windows-Tools.ps1",
+    "scripts/check_web_release.py",
+    "scripts/check_web_render.py",
+    "scripts/check_whisper_audio.py",
+    "server/browser_web.py",
+    "server/live_chat.py",
+    "server/live_context.py",
+    "server/localshorts_addons.py",
+    "server/ls_chat_signals.py",
+    "server/ls_twitch_auth.py",
+    "start_web.py",
+    "tests/test_live_context_018.py",
+    "tests/test_localshorts_web_addons.py",
+    "tests/test_web_ffmpeg_014.py",
+    "tests/test_web_lan_016.py",
+    "tests/test_web_release_017.py",
+    "tests/test_web_whisper_015.py",
+    "transcription/youtube_provided.py",
+    "ui/src/renderer/src/components/LocalShortsContext.tsx",
+    "ui/src/renderer/src/pages/LocalShortsLive.tsx",
+    "tests/test_default_watermark.py"
+  ],
+  "build_status": "0.1.8: 200 focused Python tests passed, 2 skipped; real FFmpeg live-context joins, worker handoff with mocked final render, TS syntax checks; Windows NVENC, full browser build and real live-platform testing pending.",
+  "license": "AGPL-3.0 (see original LICENSE and NOTICE)",
+  "local_release_0.1.10": {
+    "changes": [
+      "core/pipeline.py",
+      "video_editor/watermark.py",
+      "server/jobs.py",
+      "server/api.py",
+      "ui/src/renderer/src/components/WatermarkControls.tsx",
+      "scripts/check_web_release.py",
+      "server/browser_web.py",
+      "start_web.py",
+      "tests/test_default_watermark.py"
+    ],
+    "description": "Default text watermark for newly generated clips; explicit per-clip edits and job profiles retain priority."
+  },
+  "local_release_0.1.12": {
+    "changes": [
+      "requirements.txt",
+      "Setup.ps1",
+      "Update-Web.ps1",
+      "Start-Web.ps1",
+      "Repair-TalkNet.cmd",
+      "scripts/ensure_speaker_dependencies.py",
+      "scripts/check_web_release.py",
+      "server/browser_web.py",
+      "start_web.py",
+      "tests/test_speaker_dependency_repair.py"
+    ],
+    "description": "Declare SciPy; automatically verify and repair TalkNet MFCC dependencies at setup, update and start; standalone double-click repair."
+  },
+  "local_release_0.1.13": {
+    "changes": [
+      "server/send_queue.py",
+      "server/youtube_api.py",
+      "server/publisher.py",
+      "ui/src/renderer/src/lib/api.ts",
+      "ui/src/renderer/src/App.tsx",
+      "ui/src/renderer/src/pages/ClipStudio.tsx",
+      "ui/src/renderer/src/pages/SendQueue.tsx",
+      "tests/test_send_queue.py",
+      "scripts/check_web_release.py",
+      "server/browser_web.py",
+      "start_web.py"
+    ],
+    "description": "Persistent Senden staging list, selectable ordered direct YouTube batch scheduling with editable start and minute/hour/day spacing, exact clip titles, channel selection, duplicate prevention, upload status and expiry guard."
+  },
+  "local_release_0.1.14": {
+    "changes": [
+      "server/send_queue.py",
+      "server/publisher.py",
+      "ui/src/renderer/src/lib/api.ts",
+      "ui/src/renderer/src/pages/SendQueue.tsx",
+      "tests/test_send_queue.py",
+      "scripts/check_web_release.py",
+      "server/browser_web.py",
+      "start_web.py"
+    ],
+    "description": "Rendered video preview and editable persistent YouTube metadata in Senden; explicit non-destructive removal; remaining schedule compacts automatically."
+  },
+  "local_release_0.1.16": {
+    "changes": [
+      "ui/src/renderer/src/App.tsx",
+      "ui/src/renderer/src/components/ClipCard.tsx",
+      "ui/src/renderer/src/components/YouTubePanel.tsx",
+      "ui/src/renderer/src/pages/ClipStudio.tsx",
+      "ui/src/renderer/src/pages/SendQueue.tsx",
+      "server/api.py",
+      "server/jobs.py",
+      "server/send_queue.py",
+      "server/youtube_api.py",
+      "scripts/check_web_release.py"
+    ],
+    "description": "Rename Senden to YT Manager; replace send action with a colored, non-interactive YouTube status strip in clip selection; retain existing storage and routes."
+  },
+  "local_release_0.1.17": {
+    "changes": [
+      "assets/c2a/overlay.png",
+      "core/pipeline.py",
+      "scripts/check_web_release.py",
+      "server/api.py",
+      "server/browser_web.py",
+      "server/jobs.py",
+      "start_web.py",
+      "tests/test_c2a_hook.py",
+      "tests/test_captions_off_kept.py",
+      "tests/test_default_watermark.py",
+      "tests/test_final_writes.py",
+      "tests/test_second_speaker_render.py",
+      "tests/test_vertical_live.py",
+      "ui/src/renderer/src/assets/c2a.png",
+      "ui/src/renderer/src/components/EditorModal.tsx",
+      "ui/src/renderer/src/components/LiveTextOverlay.tsx",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "ui/src/renderer/src/lib/api.ts",
+      "ui/src/renderer/src/lib/types.ts",
+      "video_editor/c2a.py",
+      "video_editor/overlay.py",
+      "video_editor/timeline.py"
+    ],
+    "description": "Default final-timeline C2A overlay, adjustable duration and on/off; separate Hook Title tab with live drag, typography, color, background, opacity and alignment. Existing clips require re-render."
+  },
+  "local_release_0.1.18": {
+    "description": "Short original C2A pop synchronized to final edited timeline; default on, 25% effect volume, per-clip switch and slider, preserves original audio; disabled sound keeps audio stream unchanged.",
+    "files": [
+      "assets/c2a/pop.wav",
+      "video_editor/c2a.py",
+      "core/pipeline.py",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "ui/src/renderer/src/lib/types.ts",
+      "tests/test_c2a_hook.py"
+    ]
+  },
+  "local_release_0.1.19": {
+    "description": "Six original bundled C2A sound effects with individual playback and selection; selected sound persisted and rendered at the C2A start. Soft Pop remains the default.",
+    "files": [
+      "video_editor/c2a.py",
+      "ui/src/renderer/src/components/C2ASoundPicker.tsx",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "ui/src/renderer/src/lib/types.ts",
+      "ui/vite.config.mts",
+      "tests/test_c2a_hook.py",
+      "assets/c2a/bubble.wav",
+      "assets/c2a/chime.wav",
+      "assets/c2a/click.wav",
+      "assets/c2a/pop.wav",
+      "assets/c2a/sparkle.wav",
+      "assets/c2a/whoosh.wav",
+      "ui/src/renderer/src/assets/c2a-sounds/bubble.wav",
+      "ui/src/renderer/src/assets/c2a-sounds/chime.wav",
+      "ui/src/renderer/src/assets/c2a-sounds/click.wav",
+      "ui/src/renderer/src/assets/c2a-sounds/pop.wav",
+      "ui/src/renderer/src/assets/c2a-sounds/sparkle.wav",
+      "ui/src/renderer/src/assets/c2a-sounds/whoosh.wav"
+    ]
+  },
+  "local_release_0.1.20": {
+    "description": "Default C2A sound Sparkle at 100%; retain explicit per-clip choices.",
+    "files": [
+      "video_editor/c2a.py",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "ui/src/renderer/src/components/C2ASoundPicker.tsx",
+      "tests/test_c2a_hook.py"
+    ]
+  },
+  "local_release_0.1.23": {
+    "description": "Separate rounded background boxes per hook line in editor and final render.",
+    "files": [
+      "video_editor/overlay.py",
+      "ui/src/renderer/src/components/LiveTextOverlay.tsx",
+      "tests/test_hook_line_boxes_023.py"
+    ]
+  },
+  "local_release_0.1.24": {
+    "description": "Cumulative packaging and release checksum fix; preserves 0.1.23 hook rendering.",
+    "files": [
+      "WEB-RELEASE.json",
+      "scripts/check_web_release.py",
+      "server/browser_web.py",
+      "start_web.py"
+    ]
+  },
+  "local_release_0.1.32": {
+    "description": "Gemma 4 12B default and persistent explicit model selection; existing settings kept by cumulative update.",
+    "files": [
+      "llm/manager.py",
+      "main.py",
+      "server/ai_api.py",
+      "server/api.py",
+      "scripts/check_web_release.py",
+      "server/browser_web.py",
+      "start_web.py",
+      "tests/test_default_model_032.py",
+      "UPDATE-0.1.32.txt",
+      "config/settings.yaml"
+    ]
+  },
+  "local_release_0.1.33": {
+    "description": "Remove dashboard promotional and donation cards and reclaim layout space; keep publishing features and license notices.",
+    "files": [
+      "ui/src/renderer/src/pages/Dashboard.tsx",
+      "scripts/check_web_release.py",
+      "server/browser_web.py",
+      "start_web.py",
+      "UPDATE-0.1.33.txt"
+    ]
+  },
+  "local_release_0.1.34": {
+    "description": "Hybrid CUDA gaming composition with safe fallback; batch utilization telemetry and optional controlled worker benchmark.",
+    "files": [
+      "gaming/compose.py",
+      "video/render_metrics.py",
+      "core/pipeline.py",
+      "scripts/benchmark_gaming.py",
+      "Benchmark-Gaming.cmd",
+      "Benchmark-Gaming.ps1",
+      "tests/test_gaming_cuda_034.py",
+      "server/browser_web.py",
+      "start_web.py",
+      "scripts/check_web_release.py",
+      "UPDATE-0.1.34.txt"
+    ]
+  },
+  "local_release_0.1.35": {
+    "description": "CUDA graph compatibility, short preflight, cached per-layout fallback, full diagnostics.",
+    "files": [
+      "gaming/compose.py",
+      "tests/test_gaming_cuda_034.py",
+      "tests/test_gaming_cuda_035.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "scripts/check_web_release.py",
+      "UPDATE-0.1.35.txt"
+    ]
+  },
+  "local_release_0.1.36": {
+    "description": "CUDA overlays with stable visible dimensions, semantic clip boundaries and per-job lengths.",
+    "files": [
+      "analysis/clip_boundaries.py",
+      "analysis/fusion.py",
+      "core/outcome.py",
+      "core/pipeline.py",
+      "gaming/compose.py",
+      "main.py",
+      "scripts/check_web_release.py",
+      "server/api.py",
+      "server/automation.py",
+      "server/browser_web.py",
+      "server/jobs.py",
+      "server/localshorts_addons.py",
+      "start_web.py",
+      "tests/test_clip_boundaries_036.py",
+      "ui/src/renderer/src/components/NoClipsExplanation.tsx",
+      "ui/src/renderer/src/components/queue/AddVideos.tsx",
+      "ui/src/renderer/src/components/queue/ClipDurationFields.tsx",
+      "ui/src/renderer/src/components/queue/QueueItemSettings.tsx",
+      "ui/src/renderer/src/lib/api.ts",
+      "ui/src/renderer/src/lib/types.ts",
+      "ui/src/renderer/src/locales/de.json",
+      "ui/src/renderer/src/pages/LocalShortsLive.tsx",
+      "UPDATE-0.1.36.txt"
+    ]
+  },
+  "local_release_0.1.37": {
+    "description": "Budget and retry semantic boundary batches for smaller model contexts.",
+    "files": [
+      "analysis/clip_boundaries.py",
+      "scripts/check_web_release.py",
+      "server/browser_web.py",
+      "start_web.py",
+      "tests/test_clip_boundary_context_037.py",
+      "UPDATE-0.1.37.txt"
+    ]
+  },
+  "local_release_0.1.38": {
+    "description": "Original-source timeline with multiple selectable ranges and direct export.",
+    "files": [
+      "core/pipeline.py",
+      "server/browser_web.py",
+      "server/context_selection.py",
+      "server/jobs.py",
+      "server/live_context.py",
+      "server/localshorts_addons.py",
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "tests/test_context_selection_038.py",
+      "ui/src/renderer/src/components/LocalShortsContext.tsx",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "video_editor/export.py",
+      "UPDATE-0.1.38.txt"
+    ]
+  },
+  "local_release_0.1.39": {
+    "description": "Larger automatic hook titles above faces or centered on a safe panel seam.",
+    "files": [
+      "core/pipeline.py",
+      "gaming/run.py",
+      "scripts/check_web_release.py",
+      "server/browser_web.py",
+      "server/jobs.py",
+      "start_web.py",
+      "tests/test_hook_placement_039.py",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "video_editor/hook_placement.py",
+      "UPDATE-0.1.39.txt"
+    ]
+  },
+  "local_release_0.1.40": {
+    "description": "Resize hook titles directly in the editor and share text wrapping with the renderer.",
+    "files": [
+      "scripts/check_web_release.py",
+      "server/api.py",
+      "server/browser_web.py",
+      "start_web.py",
+      "tests/test_hook_resize_040.py",
+      "ui/src/renderer/src/components/EditorModal.tsx",
+      "ui/src/renderer/src/components/LiveTextOverlay.tsx",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "video_editor/overlay.py",
+      "UPDATE-0.1.40.txt"
+    ]
+  },
+  "local_release_0.1.9": {
+    "description": "Remove built-in branded end cards permanently",
+    "modified_files": [
+      "Update-Web.ps1",
+      "WEB-RELEASE.json",
+      "_clipskitty_script_host.py",
+      "clips-studio.spec",
+      "config/settings.yaml",
+      "core/pipeline.py",
+      "longform/assemble.py",
+      "longform/process.py",
+      "main.py",
+      "scripts/check_web_release.py",
+      "server/api.py",
+      "server/browser_web.py",
+      "start_web.py",
+      "tests/test_final_writes.py",
+      "tests/test_locked_clip_replace.py",
+      "tests/test_outro.py",
+      "tests/test_outro_join.py",
+      "tests/test_plugin_edit_rerun.py",
+      "tests/test_sports_reels.py",
+      "tests/test_vertical_live.py",
+      "tests/test_video_join.py",
+      "ui/src/renderer/src/lib/types.ts",
+      "ui/src/renderer/src/locales/ar.json",
+      "ui/src/renderer/src/locales/zh.json",
+      "ui/src/renderer/src/pages/Settings.tsx",
+      "video/file_replace.py",
+      "video/outro.py",
+      "video_editor/watermark.py"
+    ],
+    "removed_assets": "assets/outro/"
+  },
+  "missing": [],
+  "modified": {
+    "config/settings.yaml": {
+      "modified_sha256": "824599f6e57de6b3911eb47536400cf1ed6854a29612fd3e5205264f93a60992",
+      "original_sha256": "7d00298a377e06d8f9f32db329cb8545fe09645a29e02cc22ba813e98da10d9d"
+    },
+    "core/pipeline.py": {
+      "modified_sha256": "011dcf08e36dedfa2d56c45b5499e0329b64728351e10bc7728e3d94bc7dc318",
+      "original_sha256": "79619ed1d8b26bd173818af18460540a1086c9b5cb1a0119772672bb25cb826c"
+    },
+    "llm/manager.py": {
+      "modified_sha256": "cfad094deaecafddfa3b48e4b12407fcc914ca38c129a345c59aef48a58f7768",
+      "original_sha256": "1db33496ae9b3ea67c6719d34332beade9f27ab55d29d955181c034e8007dee7"
+    },
+    "requirements.txt": {
+      "modified_sha256": "32fb86cbf16811941b892ec5e4103d0f1697439c2a6f8f4c50c0aef9f81a1667",
+      "original_sha256": "da1aad60a1d484047f27a712b632f854f9b8da1fa222b177e6f9cac4b69d84c6"
+    },
+    "server/api.py": {
+      "modified_sha256": "974e03e0087906c6900d8314f1958b5c7c550376603f633249053f0af7e3b16b",
+      "original_sha256": "ce463a941061c1820a102d853d95c29f7170a1d9f7c50346ead089da6dc58c8a"
+    },
+    "server/jobs.py": {
+      "modified_sha256": "71c730ec2939a4394a7eb1d43b67d511e34a664f9c324018241cf8ec69989953",
+      "original_sha256": "dca46c174aa801858403779aecf21fd4a5b95fbdd046283f54a6279d4dd05359"
+    },
+    "tests/test_render_diagnosis.py": {
+      "modified_sha256": "cd24d584e5b4bd93ec6844a59b5ee5ad003e12cdb850b96414ce30ac6d4950c9",
+      "original_sha256": "b0dd938349380a3b940906d75951ab7907064e1dfdd73b072500c5e42d289a36"
+    },
+    "transcription/transcriber.py": {
+      "modified_sha256": "4b99ecc5fab9b5b7be5dd181415661582d05e1c7ca353e2d0e6150c346660e4a",
+      "original_sha256": "cc00c1418063e2d4687ac0c7d2b780069216f48a2a5293a6e92048100a25a5aa"
+    },
+    "ui/package.json": {
+      "modified_sha256": "e7cd4e1ec7505f9227cf7e6ffe96fe493ad1ac7698223eb4d521f9dbea5df521",
+      "original_sha256": "6408424dc9ff9c147ddab16867b18d9fda7932c9a216d4453d36766aa756c291"
+    },
+    "ui/src/renderer/index.html": {
+      "modified_sha256": "08f6f7affea44946a9610aa6116ef5f0a7038d8b402134f7a223ef622275c78f",
+      "original_sha256": "ead68cddabb1c27f497a7e4842d187ca041b5601cddc56eae4ec0b66baf27de6"
+    },
+    "ui/src/renderer/src/App.tsx": {
+      "modified_sha256": "8a74253af2534fbf12a10ddc6efa25e9f28044a02b59df27373241252edf55cd",
+      "original_sha256": "29b93c72cda211bf64bf5a52d6f593ca06e777ba4f928d9281e3e5d7aef73dc5"
+    },
+    "ui/src/renderer/src/components/ClipEditor.tsx": {
+      "modified_sha256": "30d20160839812ccbc3bd0db726c3c67af0659e3b232a8b3a9e26452975e4337",
+      "original_sha256": "b911581ee948341945c2beea11f7a15108f9dc307fb0d222a2f42e92b0149643"
+    },
+    "ui/src/renderer/src/components/TimelineEditor.tsx": {
+      "modified_sha256": "b11152b355914a80461984be9f3c0e731a60a050e534fb6ef41ec4ba4a10214a",
+      "original_sha256": "65b52a2e789d551d22aba9db0b559eec6599823ded3880d75a02c6a29bf77fa1"
+    },
+    "ui/src/renderer/src/components/queue/AddVideos.tsx": {
+      "modified_sha256": "57659fc76066cd97b64662c67ca192d40b78b906434f916763e37bfb0fddbe82",
+      "original_sha256": "63b5dfa18f1467b3e375c359f0572dbe61d68e24812c673ca2550df26c85e18c"
+    },
+    "ui/src/renderer/src/components/queue/QueueItemSettings.tsx": {
+      "modified_sha256": "fea9b6e9d7665b000d8a9bea7c199539900188eb6013405cede05ccd9b7d66b6",
+      "original_sha256": "e55c333d7aa63124d6dbcd0b3c4e9189854adde98540bf9647a76e284f9ea018"
+    },
+    "ui/src/renderer/src/lib/api.ts": {
+      "modified_sha256": "348d46d681b8d4ea768bf38a35067564546ad0f13d55ef8069c9b1767f68ebf8",
+      "original_sha256": "8e63b861165ab8656f0936ca29a14ea8b8c5a85d0dbc9d5c33e30bedc17beb64"
+    },
+    "ui/src/renderer/src/lib/browserShim.ts": {
+      "modified_sha256": "e2580036e9dd38faff5fbc9b26a13423354f42af8a0e1df289efa93bdd08082e",
+      "original_sha256": "c9a411f6267b15d6f008fb3e6bac6dc552be2646405fce4a0bf9505cb25b4af7"
+    },
+    "ui/src/renderer/src/lib/types.ts": {
+      "modified_sha256": "2386d5575a5e5fc01fe5552d794e91aaad4b441bd2d18a6c7edb0d37705fa351",
+      "original_sha256": "8ed31e237c9f40e3867abbe66ed9d0e1d393df01be0284ac091b678c64757116"
+    },
+    "ui/src/renderer/src/lib/useEvents.ts": {
+      "modified_sha256": "6eb00e8692e77f4b980c4ce3d3a90c306229cd1a62908effb322bddf89c74eac",
+      "original_sha256": "9a523ed6f46e3756cdfc86822d53cb9e1be25488e26130e33a8aad733972b19c"
+    },
+    "ui/src/renderer/src/pages/ClipStudio.tsx": {
+      "modified_sha256": "e8b4371d18aac7a7475cefaae2a642b49ae49331fb4344d8461dfda58d22a369",
+      "original_sha256": "f2b38fc999fad22dcbf75153756a86f7d5a0828ec23b671828a892ea27a19be7"
+    },
+    "ui/src/renderer/src/pages/Settings.tsx": {
+      "modified_sha256": "12af74f47fc58ba6c7b0b5635bc28b5c680c97da33d10107ab720183fc988787",
+      "original_sha256": "72c845a62aa2bdb2f3c400736d846ef2b67dae2a63df7ff94a35d021ed4e4553"
+    },
+    "ui/vite.config.mts": {
+      "modified_sha256": "4aed3cc8dd55ccf319cdd49707195ef6b5696ed8a3f3c12b359e4e96f0a96930",
+      "original_sha256": "dec2e6b8bb256db916e35f3941201b90004f36b8452b95f80858ca63adb1a18a"
+    },
+    "video/cutter.py": {
+      "modified_sha256": "9bc747e7768cda9d86e045dfe3703fd7a006db499226ced794a556f87d91f3bf",
+      "original_sha256": "badac6d5d24aff7584124fe26a6fb1c1bfab6a84e6854f02d53ec0190247403d"
+    },
+    "video/encoding.py": {
+      "modified_sha256": "eff9befc1a38a37e1c1eba250294a7cd04b58e15b8c8951236ef4575ace283ec",
+      "original_sha256": "5347a92916b1a30e2fd420629f98e2ba533987838f8b448b33e101ce4496a681"
+    },
+    "video_editor/timeline.py": {
+      "modified_sha256": "5aa7f7cb1a3d95b91d2efa0b454a1c4119642e2fe9817c26a74e9a301de9c754",
+      "original_sha256": "1700ab228b4c53bbdb9f52691a46f2bb57492a3bb149f5914b14b1181e7bd551"
+    }
+  },
+  "unchanged": 1113,
+  "upstream": "2ea80d3124e850e0a550a997edd1e6ef630b50d8",
+  "upstream_files": 1138,
+  "web_release": "0.1.32"
+}

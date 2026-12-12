@@ -1,0 +1,9 @@
+LokalShorts Kitty Web 0.1.30
+
+- Clips: Button "Alle Clips und Rohvideos löschen" mit ausdrücklicher Bestätigung.
+- Laufende/wartende Analyse-, Render-, Übersetzungs- und Uploadaufträge sowie Vorschau-Renderings schützen die benötigte Videoquelle und ihre Clips. Andere Videos können trotzdem entfernt werden.
+- Laufende Live-Aufnahmen bleiben unberührt. Unabhängige alte TS-Aufnahmeblöcke werden entfernt, wenn sie nicht mehr benötigt werden.
+- Ergebnis zeigt gelöschte und übersprungene Videos, Clips und verbliebene Dateien. Unklare Restdateien werden vorsichtshalber aufbewahrt. Kein späteres automatisches Löschen.
+- C2A: zwei kleinere Pfeile rechts, ausgerichtet auf Like und Kommentar, statt drei Pfeilen. Die UI-Position variiert je nach Gerät. Fünf Sekunden und Sparkle bei 100 % bleiben Standard.
+- Bestehende MP4s ändern sich erst nach erneutem Rendern.
+- Für ein bestehendes Programm: kumulatives Update entpacken, überschreiben, Update-Web.cmd ausführen. Daten und Einstellungen sichern.

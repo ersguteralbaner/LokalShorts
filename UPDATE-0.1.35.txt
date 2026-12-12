@@ -1,0 +1,6 @@
+LokalShorts Kitty Web 0.1.35 — CUDA-Kompatibilitaet
+- Gaming/Reaction: NVDEC mit Software-Frame-Ausgabe (NV12), einheitliches YUV420P vor CUDA-Upload, CUDA-Skalierung und Overlay, expliziter Download vor Softwarefiltern.
+- Alternativ CUDA-Skalierung mit CPU-Overlay, danach bewaehrter CPU-Filterpfad mit NVENC.
+- Kurzer realer Probe-Render mit tatsaechlichem Eingabeformat und Filtergraphen; fehlgeschlagene Graphen werden pro Programmstart nicht erneut versucht.
+- Vollstaendige FFmpeg-Warnungen/Fehler im Terminal und Diagnose-Datei im temporaeren Ordner.
+- Keine Aenderung an Modellwahl, Captions, Ausgabequalitaetseinstellungen oder Worker-Obergrenze. CUDA-Hardwaretest auf Ziel-PC noch erforderlich.

@@ -1,0 +1,12 @@
+LokalShorts Kitty Web 0.1.40
+
+LokalShorts beenden. Das ZIP neben Start.cmd entpacken und die
+mitgelieferten Dateien ersetzen. Danach Start.cmd starten.
+Das Update eignet sich für 0.1.35 bis 0.1.39.
+
+Im Clip-Editor unter Hook Title lässt sich die Hook-Breite direkt am
+Ziehgriff links oder rechts in der Videovorschau ändern. Der Regler
+Hook-Breite bietet dieselbe Einstellung zwischen 35 und 98 Prozent.
+Die Schriftgröße bleibt erhalten. Automatische Zeilenumbrüche passen
+sich beim Ziehen an. Für selbst eingegebene Umbrüche gibt es
+„Manuelle Zeilenumbrüche entfernen“.
