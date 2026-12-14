@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Dashboard from './pages/Dashboard'
+import AiCutsceneLab from './pages/AiCutsceneLab'
 import LocalShortsLive from './pages/LocalShortsLive'
 import ClipStudio from './pages/ClipStudio'
 import SendQueue from './pages/SendQueue'
@@ -22,7 +23,7 @@ import { ApprovalCards, ClipUpdatesProvider } from './components/ApprovalCard'
 import { OPEN_MARKETPLACE, checkOnlineListAtStart } from './lib/plugins'
 import mascot from './assets/mascot.png'
 
-type Page = 'live' | 'dashboard' | 'queue' | 'watch' | 'studio' | 'creators' | 'marketplace' | 'models' | 'settings' | 'send'
+type Page = 'ai-cutscenes' | 'live' | 'dashboard' | 'queue' | 'watch' | 'studio' | 'creators' | 'marketplace' | 'models' | 'settings' | 'send'
 
 const GITHUB_URL = 'https://github.com/ColinGPT9/clips-studio'
 
@@ -39,6 +40,7 @@ const NAV: { id: Page; label: string; icon: string }[] = [
   { id: 'creators', label: 'Creators', icon: '◉' },
   // Community pipelines: browse the registry, install, manage (plugins/).
   { id: 'marketplace', label: 'Marketplace', icon: '⊞' },
+  { id: 'ai-cutscenes', label: 'KI-Cutscenes', icon: '✦' },
   { id: 'models', label: 'Models', icon: '⬢' },
   { id: 'settings', label: 'Settings', icon: '⚙' }
 ]
@@ -281,6 +283,7 @@ export default function App(): JSX.Element {
           <Creators initialSelected={creatorTarget} onTargetConsumed={() => setCreatorTarget(null)} />
         )}
         {page === 'marketplace' && <Marketplace />}
+        {page === 'ai-cutscenes' && <AiCutsceneLab />}
         {page === 'models' && <Models />}
         {page === 'settings' && <Settings />}
       </main>
