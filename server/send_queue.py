@@ -183,7 +183,12 @@ def install(app, *, db, publish_worker, render_worker=None, data_dir=None):
                 elif not clip or not clip['path'] or not Path(clip['path']).is_file():
                     status = 'missing'
                 meta = metadata(row, clip, job)
+                try:
+                    render_opts = json.loads(clip['render_opts'] or '{}') if clip else {}
+                except (ValueError,TypeError):
+                    render_opts = {}
                 items.append({**dict(row), **meta, 'has_video': bool(clip and clip['path'] and Path(clip['path']).is_file()),
+                              'hook_rendered': render_opts.get('hook_rendered') if isinstance(render_opts,dict) else None,
                               'upload_options': {k: (bool(v) if k == 'thumbnail' else v) for k,v in json.loads(row['upload_options'] or '{}').items()},
                               'duration': max(0, clip['end_s'] - clip['start_s']) if clip else 0,
                               'video_id': clip['video_id'] if clip else '', 'status': status, 'error': error,

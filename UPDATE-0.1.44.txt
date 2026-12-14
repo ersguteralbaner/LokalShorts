@@ -1,0 +1,11 @@
+LokalShorts Kitty Web 0.1.44
+
+Im Audio-Reiter ist Pixabay die Standardquelle. Die KI schlägt passend
+zur Stimmung Musiksuchen auf Pixabay vor. Dort einen Titel auswählen
+und herunterladen, anschließend in LokalShorts „Eigene Audiodatei laden“.
+Die offizielle Pixabay-API umfasst Bilder und Videos.
+
+Mit der Quelle „Openverse“ stehen Titelsuche und Hörproben im Editor
+bereit. „Anhören“ spielt diese Titel jetzt über LokalShorts ab.
+„Übernehmen“ verwendet dieselbe lokale Datei. Die Lizenz und
+Quellenangabe stehen beim jeweiligen Online-Titel.

@@ -1,0 +1,13 @@
+LokalShorts Kitty Web 0.1.45
+
+Im Reiter Cutscenes lassen sich Pixabay-Treffer und eigene Videos
+bereits vor „Einfügen“ in einer abspielbaren Vorschau prüfen.
+Die Vorschau verändert die Clip-Timeline nicht.
+
+„Videodatei laden“ nimmt eigene Dateien und heruntergeladene
+Stockvideos an. Sie stehen danach im selben Reiter wieder zur Auswahl.
+Der Originalton des Clips bleibt bei einer B-Roll-Einblendung erhalten.
+
+„Auf Pexels suchen“ öffnet den Suchbegriff im Browser. Dort können
+Videos heruntergeladen und dann lokal importiert werden. Für diesen
+Ablauf ist kein Pexels-API-Schlüssel erforderlich.

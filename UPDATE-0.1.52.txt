@@ -1,0 +1,6 @@
+LokalShorts Kitty Web 0.1.52
+
+Der Zeitstrahl im Originalkontext lässt sich mit + und − oder
+Strg + Mausrad zoomen. Mit „Sichtfenster verschieben“ navigierst du
+im vergrößerten Ausschnitt. „Ganzes Video“ zeigt wieder die gesamte
+Aufnahme. Die Zeitwerte und Schnittmarken bleiben absolut.

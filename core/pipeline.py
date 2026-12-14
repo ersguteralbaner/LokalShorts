@@ -769,11 +769,26 @@ def process_video(url: str, config: dict, db: StateDB, force: bool = False) -> l
     existing_windows = {(round(float(row["start_s"]), 2), round(float(row["end_s"]), 2))
                         for row in db.clips_for_video(video.video_id)}
 
+    auto_cutscene_trials = 6 if config["clips"].get("auto_cutscenes") else 0
+
     def _opts_for(candidate, meta) -> dict | None:
         """One clip's render options: the job's, with the creator's saved
         choices over them when the clip has some, and a basketball clip's
         play (its moment and kind) for its framing."""
+        nonlocal auto_cutscene_trials
         opts = _with_choices(gaming_opts, choices.get(_window(candidate)))
+        if auto_cutscene_trials and "cutscenes" not in (opts or {}):
+            auto_cutscene_trials -= 1
+            from video_editor.cutscenes import api_key, automatic
+            if api_key(data_dir):
+                try:
+                    scenes = automatic(data_dir,candidate,segments,llm,limit=1)
+                    if scenes:
+                        opts = {**(opts or {}),"cutscenes":scenes}
+                except Exception as exc:
+                    print(f"      Automatische Cutscenes übersprungen ({type(exc).__name__})")
+            else:
+                print("      Automatische Cutscenes: Pixabay-API-Schlüssel fehlt.")
         if meta.hook_title and _window(candidate) not in existing_windows and not whole:
             from video_editor.overlay import shorts_preset
             opts = {**(opts or {}), "hook_suggestion": meta.hook_title,
@@ -974,7 +989,7 @@ def _free_end(db: StateDB, video_id: str, start: float, end: float, own: int | N
 # there; the Captions panel sends `captions` and the colour controls
 # `adjust`; the Layout buttons, caption fixes, Fix speakers and the AI chat
 # edit set the others. A first run writes none.
-_BY_HAND = ("edit", "crop", "caption_lines", "speaker_edits", "adjust", "captions", "normalize_audio")
+_BY_HAND = ("edit", "crop", "caption_lines", "speaker_edits", "adjust", "captions", "normalize_audio", "cutscenes")
 # What the job decides for every clip, whatever a clip saved: Longform's
 # profile, Podcast, Vertical Live, the sport, and who is heard talking,
 # which every render hears again.
@@ -1628,17 +1643,10 @@ def _render_files(
             language=content_language,
         )
 
-    # Hook title (big text, top third, first few seconds) burns through the
-    # same ASS/subtitles path as captions — correct at final resolution.
-    if edit is not None and edit.hook and not hook_auto_pending:
-        from video.captions import caption_font_for
-        from video_editor.overlay import ensure_hook
-
-        ass_path = ensure_hook(
-            ass_path, clip_dir / f"{stem}.ass",
-            {**edit.hook, "seconds": 86400} if (opts.get("edit") or {}).get("hook", {}).get("seconds") == 86400 else edit.hook, canvas=canvas,
-            font=caption_font_for(content_language, None) or "Arial Black",
-        )
+    hook_caption_box = None
+    if ass_path is not None and edit is not None and edit.hook:
+        from video_editor.hook_placement import caption_band
+        hook_caption_box = caption_band(ass_path, caption_style or {}, canvas)
 
     # Watermark & branding (opts["watermark"], else the job/config default).
     # Text folds into the ASS burn now; the image overlay runs after the
@@ -1676,6 +1684,15 @@ def _render_files(
             ass_path, clip_dir / f"{stem}.ass", wm_cfg, canvas, duration=wm_duration
         )
 
+    cutscene_ass = None
+    spans = []
+    if "cutscenes" in opts:
+        from video_editor import cutscenes
+        stock_root = Path(config["paths"]["data_dir"])
+        opts["cutscenes"] = cutscenes.normalize(stock_root,opts["cutscenes"],candidate.duration)
+        spans = list(cutscenes.output_spans(opts["cutscenes"],edit,candidate.duration))
+        if spans:
+            cutscene_ass,ass_path = ass_path,None
     render_started = time.perf_counter()
     media_edit = edit is not None and edit.needs_media_edit()
     # Open a bounded number of seekable inputs in one pass for sparse picks.
@@ -1716,14 +1733,12 @@ def _render_files(
             if gaming:
                 gaming_kept = _try_gaming_render(intermediate, render_path, opts, config,
                                                  ass_path, vf_extra, normalize)
+            from video.direction import speech_edges
+            timing = speech_edges(segments, candidate, edit) if opts.get("crop", "track") == "track" else None
             if gaming_kept is not None:
                 pass  # rendered in the gaming layout (split or game only)
             elif podcast:
-                # Separate podcast path (video/podcast.py): per shot, one static
-                # crop on the person TalkNet hears talking, moving to a new
-                # speaker inside a long shot; every change SNAPS on its frame,
-                # with no split screen or letterbox. It reuses the tracker's
-                # helpers and score_faces; the stream branch below is untouched.
+                # Podcast favours locked angles, following only sustained leans.
                 from video import podcast as podcast_mod
 
                 tracking_cfg = config["tracking"]
@@ -1731,6 +1746,7 @@ def _render_files(
                     intermediate,
                     model_name=tracking_cfg["detector"],
                     sample_fps=tracking_cfg["sample_fps"],
+                    timing=timing,
                 )
                 # The editor's Layout buttons still win on a podcast clip.
                 crop_mode = opts.get("crop", "track")
@@ -1779,6 +1795,7 @@ def _render_files(
                         # On unless set off (ARCHITECTURE.md §5, video/cuts.py).
                         shot_aware=cuts.shot_aware_on(tracking_cfg),
                         no_subject=tracking_cfg.get("shot_aware_no_subject", "center"),
+                        timing=timing,
                     )
                     if crop_mode == "letterbox" and tracking["mode"] == "fit_blur":
                         # USER-forced letterbox means "show me the WHOLE frame" —
@@ -1827,6 +1844,12 @@ def _render_files(
         for p in scratch:
             discard(p)
 
+    if spans:
+        try:
+            cutscenes.apply(render_path,stock_root,spans,cutscene_ass,config)
+        finally:
+            if cutscene_ass is not None:
+                discard(cutscene_ass)
     if ass_path is not None:
         discard(ass_path)
 
@@ -1838,32 +1861,44 @@ def _render_files(
     from video_editor.c2a import clean_c2a, apply_c2a
     c2a = clean_c2a(opts.get("c2a"))
     opts["c2a"] = c2a
-    # New AI hooks inspect the finished framing, cuts, captions and branding.
-    # CTA is reserved spatially by smart_position; burn it with the hook once.
+    # Inspect the composed output for both existing and new hooks. In the
+    # CTA pass the hook is cut at the CTA's exact start on the output timeline.
     overlay_started = time.perf_counter()
     hook = None
-    if hook_auto_pending and edit is not None and edit.hook:
-        from video_editor.hook_placement import smart_position, burn_hook
-        proposed = {**opts["edit"]["hook"], "align": "center",
-                    "font_size": max(68, edit.hook.get("font_size", 68)),
-                    "max_width": max(.88, edit.hook.get("max_width", .88))}
-        opts.setdefault("hook_suggestion", proposed["text"])
-        position = None
-        try:
-            position = smart_position(render_path, proposed, canvas, gaming=gaming_kept or hook_layout,
-                                      captions=(caption_style or {}) if captions_on(config, opts) else None,
-                                      c2a=c2a["enabled"], watermark=wm_cfg)
-        except Exception as e:
-            print(f"      (Hook positioning unavailable: {e})")
-        if position is not None:
-            hook = {**proposed, "x": position[0], "y": position[1]}
-        opts["edit"] = {**opts["edit"], "hook": hook}
-    if c2a["enabled"] and hook is not None:
-        apply_c2a(render_path, c2a, config, hook=hook, canvas=canvas)
-    else:
-        apply_c2a(render_path, c2a, config)
+    hook_font = "Arial Black"
+    if edit is not None and edit.hook:
+        from video.captions import caption_font_for
+        from video_editor.hook_placement import layout_hook, burn_hook
+        hook_font = caption_font_for(content_language, None) or hook_font
+        requested = opts["edit"]["hook"]
+        manual = not hook_auto_pending and (requested.get("placement") == "manual" or (
+            requested.get("placement") != "auto" and "x" in requested and "y" in requested))
+        proposed = {**edit.hook, "placement": "manual" if manual else "auto"}
+        if requested.get("seconds") == 86400:
+            proposed["seconds"] = 86400
+        if hook_auto_pending:
+            proposed["font_size"] = max(68, proposed.get("font_size",68))
+            proposed["max_width"] = max(.88,proposed.get("max_width",.88))
+            opts.setdefault("hook_suggestion", proposed["text"])
+        if manual:
+            hook = proposed
+        else:
+            proposed.update(align="center",max_width=proposed.get("max_width",.88))
+            try:
+                hook = layout_hook(render_path, proposed, canvas, gaming=gaming_kept or hook_layout,
+                                   caption_box=hook_caption_box,tail_seconds=c2a["seconds"] if c2a["enabled"] else 0,
+                                   watermark=wm_cfg,font=hook_font)
+            except Exception as e:
+                print(f"      (Hook positioning unavailable: {e})")
+        opts["hook_rendered"] = hook is not None
         if hook is not None:
-            burn_hook(render_path, hook, canvas, config)
+            opts["edit"] = {**opts["edit"], "hook": {**hook,"seconds":opts["edit"]["hook"].get("seconds",3)}}
+    else:
+        opts.pop("hook_rendered",None)
+    if c2a["enabled"]:
+        apply_c2a(render_path, c2a, config, hook=hook, canvas=canvas, font=hook_font)
+    elif hook is not None:
+        burn_hook(render_path, hook, canvas, config,font=hook_font)
     print(f"      {stem}: final overlays {time.perf_counter()-overlay_started:.1f}s; total render {time.perf_counter()-render_started:.1f}s", flush=True)
 
     # A clip the gaming layout handed to the standard renderer (the camera

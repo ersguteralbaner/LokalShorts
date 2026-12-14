@@ -496,7 +496,7 @@ def _contested_spans(mask, fps: int, n: int, window: int | None = None) -> list:
     return [(a, b) for a, b in spans if b - a >= fps]
 
 
-def _asd_speakers(clip_path: Path, samples: list, video_fps: float) -> list | None:
+def _asd_speakers(clip_path: Path, samples: list, video_fps: float, **scoring) -> list | None:
     """Per sample, how strongly each visible person is speaking, from TalkNet.
 
     Returns a list parallel to `samples` of {track_id: logit}, or None when
@@ -518,7 +518,7 @@ def _asd_speakers(clip_path: Path, samples: list, video_fps: float) -> list | No
     for s in samples:
         for tid, fb in s.faces.items():
             seen_by_track.setdefault(tid, []).append((s.t, fb))
-    scored = score_faces(clip_path, seen_by_track, samples[-1].t, video_fps)
+    scored = score_faces(clip_path, seen_by_track, samples[-1].t, video_fps, **scoring)
     if scored is None:
         return None
     candidates, scores, n_frames = scored
@@ -615,6 +615,14 @@ def score_faces(clip_path: Path, seen_by_track: dict, duration: float,
         for a, b in spans:
             needed[a:b] = True
         idx, j = 0, 0
+        first_frame = int(wanted[spans[0][0]])
+        if first_frame > video_fps * 3 and hasattr(cap, "set"):
+            # Scoring later angles should not decode every earlier shot again.
+            if cap.set(cv2.CAP_PROP_POS_FRAMES, first_frame):
+                idx = round(cap.get(cv2.CAP_PROP_POS_FRAMES))
+                if idx > first_frame:
+                    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    idx = 0
         while j < n_frames:
             if not needed[j]:
                 # Skip forward without decoding: grab() alone does not
@@ -831,6 +839,31 @@ class _Track:
     norm_boxes: list = field(default_factory=list)  # normalized (x1, y1, x2, y2)
 
 
+def _angle_speakers(clip_path, samples, fps, cut_at, env, floor, sample_fps):
+    """Keep TalkNet and its silence hold inside the current camera angle."""
+    from video.podcast import _ASD_SIGHTINGS, _ASD_WINDOW, _kept_turns
+
+    plan = [None] * len(samples)
+    bounds = [0, *sorted(cut_at), len(samples)]
+    for start, stop in zip(bounds, bounds[1:]):
+        angle = samples[start:stop]
+        if not any(len(s.faces) >= 2 for s in angle):
+            continue
+        scores = _asd_speakers(clip_path, angle, fps, min_faces=_ASD_SIGHTINGS, window=_ASD_WINDOW)
+        if not scores:
+            continue
+        votes = []
+        for sample, logits in zip(angle, scores):
+            i = round(sample.t * sample_fps)
+            loud = env is None or i >= len(env) or env[i] >= floor
+            votes.append(_asd_verdict(logits, sample.visible, loud))
+        step = max(1, angle[-1].frame_idx - angle[0].frame_idx) / max(1, len(angle) - 1)
+        turns = _kept_turns(votes, max(1, round(.85 * fps / step)))
+        for a, b, tid in turns or ():
+            plan[start + a:start + b] = [tid] * (b - a)
+    return plan
+
+
 def compute_tracking(
     clip_path: Path,
     model_name: str = "yolov8n-pose.pt",
@@ -852,6 +885,7 @@ def compute_tracking(
                                       # on unless the settings turn it off
     no_subject: str = "center",       # tracking.shot_aware_no_subject: a new shot nobody
                                       # is seen in opens on the centre, or "hold"s the old x
+    timing=None,
     _cuts: ShotCuts | None = None,    # internal: the cut reader the wrapper below opens
 ) -> dict:
     if shot_aware and _cuts is None:
@@ -864,9 +898,11 @@ def compute_tracking(
                 dead_zone=dead_zone, max_pan_speed=max_pan_speed, min_confidence=min_confidence,
                 switch_margin=switch_margin, switch_seconds=switch_seconds,
                 fit_blur_fraction=fit_blur_fraction, force_fit_blur=force_fit_blur,
-                shot_aware=True, no_subject=no_subject,
+                shot_aware=True, no_subject=no_subject, timing=timing,
                 _cuts=ShotCuts(cut_cap, fallback=_CUT_DIFF_SAMPLED),
             )
+    from video.direction import Take, compose, join_frame
+    directed = shot_aware and timing is not None
     with video_capture(clip_path) as cap:
         video_fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
         frame_step = max(1, round(video_fps / sample_fps))
@@ -942,6 +978,8 @@ def compute_tracking(
                 # and the frames between the two samples are decoded to
                 # confirm it and find the cut's own frame (video/cuts.py).
                 cut_frame = _cuts.check(prev_small, cur_small, frame_idx - frame_step, frame_idx)
+                if directed and frame_idx:
+                    cut_frame = cut_frame or join_frame(timing[1], frame_idx - frame_step, frame_idx, video_fps)
                 at_cut = cut_frame is not None
                 if at_cut:
                     cut_at[len(samples)] = cut_frame
@@ -1052,7 +1090,7 @@ def compute_tracking(
     # ---- who is speaking, before deciding where to point ------------------
     # None when TalkNet cannot or need not answer (no model, no audio, fewer
     # than two faces); the mouth-motion correlation below covers those.
-    asd_scores = _asd_speakers(clip_path, samples, video_fps)
+    total_frames = frame_idx
     # How loud this clip has to be for someone to be speaking, judged against
     # its own level rather than an absolute one — a quiet phone recording and
     # a studio mic are both fine, and room tone is well below either's speech.
@@ -1060,7 +1098,11 @@ def compute_tracking(
         _ASD_SPEECH * float(np.percentile(env, 90)) if env is not None else 0.0
     )
     # Who to be on, for every sample, decided up front. See _shot_plan.
-    shots = _shot_plan(asd_scores, samples, env, speech_floor, _SWITCH_HOLD)
+    if directed:
+        shots = _angle_speakers(clip_path, samples, video_fps, cut_at, env, speech_floor, sample_fps)
+    else:
+        asd_scores = _asd_speakers(clip_path, samples, video_fps)
+        shots = _shot_plan(asd_scores, samples, env, speech_floor, _SWITCH_HOLD)
 
     # Track state is about to be rewound sample by sample. Everything after
     # this loop — the letterbox decision, the facecam layout, face_y — reads
@@ -1092,6 +1134,7 @@ def compute_tracking(
     if shot_aware:
         replay = _ShotReplay(samples, cut_at, all_centers, video_fps, no_subject)
 
+    takes = []
     for s_idx, s in enumerate(samples):
         t, w, h, at_cut, visible = s.t, s.w, s.h, s.at_cut, s.visible
         frame_idx = s.frame_idx
@@ -1102,6 +1145,8 @@ def compute_tracking(
             # A challenger was building a case about the shot that just
             # ended; across a cut it means nothing.
             challenger_id = None
+            if directed:
+                active_id = None
         if shot_aware:
             at_cut, frame_idx, active_id, visible = replay.before(
                 s_idx, at_cut, frame_idx, active_id, tracks, pan, path, shots[s_idx])
@@ -1144,7 +1189,7 @@ def compute_tracking(
                 # otherwise the most prominent person, which is all there is
                 # to go on. On the first sample the plan already knows who
                 # speaks first, so this no longer opens on the biggest person.
-                active_id, challenger_id = (best_voice or top), None
+                active_id, challenger_id = (best_voice if best_voice is not None else top), None
             elif best_voice is not None and best_voice != active_id:
                 # The speaker OVERRIDES size. The old rule multiplied talking
                 # BY prominence, so a person 1.4x wider on screen could not be
@@ -1311,6 +1356,18 @@ def compute_tracking(
             path.append((t, float(smoothed_x)))
         if shot_aware:
             replay.after(path)
+        if directed:
+            if not takes or s.at_cut or active_id != was_active:
+                boundary = cut_at.get(s_idx, s.frame_idx)
+                if takes:
+                    takes[-1].stop = boundary
+                takes.append(Take(boundary, total_frames, [], hard_cut=s.at_cut or not takes,
+                                  insert=not s.visible and no_subject != "hold"))
+            take = takes[-1]
+            if s.visible:
+                take.insert = False
+            if active_id in s.faces:
+                take.faces.append((s.frame_idx, s.faces[active_id]))
 
     for tid, snap in finals.items():
         rewind(tid, snap)
@@ -1360,8 +1417,20 @@ def compute_tracking(
         }
 
     layout = _detect_facecam_layout(tracks, active_id, n_samples)
+    if directed and layout:
+        # A small central subject on a stage is not a webcam overlay.
+        x, y, bw, bh = layout["webcam_box"]
+        if min(x, 1 - x - bw) > .08 or min(y, 1 - y - bh) > .15:
+            layout = None
     if layout is not None:
         return layout
+    if directed and takes:
+        for take in takes:
+            if take.stop - take.start < .65 * video_fps:
+                take.insert = False
+        print(f"      Auto: {len(cut_at)+1} angles, {len(takes)} takes, "
+              f"{sum(t.insert for t in takes)} wide inserts")
+        return compose(takes, w, h, video_fps, timing[0], path or [(0., .5)])
     if not path:
         return {"mode": "track", "path": [(0.0, 0.5)]}  # nothing detected: center
     # Where the subject's face sits vertically (median, normalized 0..1).

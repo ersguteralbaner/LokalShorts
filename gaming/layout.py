@@ -184,7 +184,7 @@ def _open_areas(src_w: int, src_h: int, obstacles: list) -> list:
     return areas
 
 
-def _whole(src_w: int, src_h: int, obstacles: list, aspect: float) -> tuple:
+def _whole(src_w: int, src_h: int, obstacles: list, aspect: float, subjects=()) -> tuple:
     """The game shown whole: the open area beside the webcams and the stream's
     solid panels (a chat bar, a splits timer) that shows biggest when fitted
     into the region, so the streamer isn't shown twice and a black chat bar
@@ -192,6 +192,19 @@ def _whole(src_w: int, src_h: int, obstacles: list, aspect: float) -> tuple:
     areas = [a for a in _open_areas(src_w, src_h, obstacles) if a[2] >= 0.2 * src_w and a[3] >= 0.2 * src_h]
     if not areas:
         return (0, 0, _even(src_w), _even(src_h))
+    if subjects:
+        # Prefer the watched video over an empty strip with a nicer aspect.
+        largest = max(a[2] * a[3] for a in areas)
+        viable = [a for a in areas if a[2] * a[3] >= .6 * largest]
+
+        def coverage(area):
+            x, y, w, h = area
+            return sum(x <= left and right <= x + w and y <= top and bottom <= y + h
+                       for left, top, right, bottom in subjects)
+
+        best = max(map(coverage, viable))
+        if best:
+            areas = [a for a in viable if coverage(a) == best]
     x, y, w, h = max(areas, key=lambda a: _shown(a, aspect))
     return (_pos(x), _pos(y), _even(w), _even(h))
 
@@ -213,7 +226,8 @@ def _spots(t: float, size: int, limit: int, obstacles: list, axis: int, align: s
     return sorted({_pos(min(max(v, 0), limit - size)) for v in raw})
 
 
-def _zoom(src_w: int, src_h: int, aspect: float, align: str, cams: list, panels: list) -> tuple | None:
+def _zoom(src_w: int, src_h: int, aspect: float, align: str, cams: list, panels: list,
+          subjects=()) -> tuple | None:
     """A crop at `aspect` for a game that fills its region: as tall as it can
     be while it keeps clear of the webcams and the solid panels and still
     holds the middle of the game picture (its left or right edge for Left /
@@ -234,13 +248,23 @@ def _zoom(src_w: int, src_h: int, aspect: float, align: str, cams: list, panels:
     for ch in sorted({_even(h) for h in heights if full_h / 2 <= h <= full_h}, reverse=True):
         cw = _even(ch * aspect)
         best = None
-        for x in _spots(tx, cw, src_w, obstacles, 0, align):
+        xs = _spots(tx, cw, src_w, obstacles, 0, align)
+        if subjects and align == "center":
+            # Keep the action centre visible. Shift only enough to include
+            # persistent faces in the watched video, with a little side room.
+            centers = sorted((left + right) / 2 for left, _, right, _ in subjects)
+            focus = centers[len(centers) // 2]
+            offset = max(-.3 * cw, min(.3 * cw, focus - tx))
+            xs.append(_pos(min(src_w - cw, tx + offset - cw / 2)))
+        for x in xs:
             for y in _spots(ty, ch, src_h, obstacles, 1, "center"):
                 crop = (x, y, cw, ch)
                 if not (x <= tx <= x + cw and y <= ty <= y + ch) or not _clear(crop, obstacles):
                     continue
                 lined = x if align == "left" else x + cw if align == "right" else x + cw / 2
-                key = (abs(lined - tx) + abs(y + ch / 2 - ty), x, y)
+                inside = sum(x + .04 * cw <= left and right <= x + .96 * cw
+                             and y <= top and bottom <= y + ch for left, top, right, bottom in subjects)
+                key = (-inside, abs(lined - tx) + abs(y + ch / 2 - ty), x, y)
                 if best is None or key < best[0]:
                     best = (key, crop)
         if best is not None:
@@ -354,9 +378,9 @@ def _game_src(src_w: int, src_h: int, s: dict, aspect: float, fit: str, cams: li
         region = _clamp_box(s["game_box"], src_w, src_h)
         return region if fit == "fit" else _cover(region, aspect)
     if fit == "fit":
-        return _whole(src_w, src_h, cams + panels, aspect)
+        return _whole(src_w, src_h, cams + panels, aspect, s.get("_subjects", ()))
     align = s.get("game_align") if s.get("game_align") in ALIGNS else "center"
-    zoomed = _zoom(src_w, src_h, aspect, align, cams, panels)
+    zoomed = _zoom(src_w, src_h, aspect, align, cams, panels, s.get("_subjects", ()))
     if zoomed is not None:
         return zoomed
     crop_w = min(src_w, _even(src_h * aspect))

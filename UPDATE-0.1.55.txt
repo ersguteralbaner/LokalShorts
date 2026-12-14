@@ -1,0 +1,11 @@
+LokalShorts Kitty Web 0.1.55
+
+Auto beurteilt Sprecher pro Kameraeinstellung. Kurze Einwürfe lösen seltener einen Wechsel aus. Innerhalb einer Einstellung kann ein Wechsel um bis zu 160 ms auf einen Wortanfang rücken. Erkannte Kameraschnitte bleiben an ihrer Position.
+
+Podcast hält den Bildausschnitt bei kleinen Bewegungen länger ruhig. Bei größeren Bewegungen folgt er der Person. Einstellungen ohne erkannte Personen können in voller Breite erscheinen. Die Analyse berücksichtigt Frage, Auflösung und Reaktion bei der Auswahl der Clipgrenzen.
+
+Gaming und Reaction berücksichtigen Bewegungen in der Webcam sowie wiederholt erkannte Gesichter im Hauptbild. Bei klar erkennbaren Videofenstern auf einem statischen Hintergrund kann die Automatik den Player vergrößern. Manuell gezeichnete Bildbereiche haben Vorrang.
+
+Wenn der erste CUDA-Zuschnitt länger als das Doppelte der Cliplänge dauert, mindestens aber 90 Sekunden, wird mit CPU-Dekodierung neu angesetzt. NVENC und der bisherige CPU-Ausweichpfad bleiben verfügbar.
+
+Laufende Aufträge vor einem Update abschließen lassen. Den Webserver danach neu starten. Die Bildgestaltung greift beim erneuten Rendern. Die Auswahl der Clipgrenzen greift bei einer neuen Analyse. Bestehende Exporte werden durch das Update nicht verändert.

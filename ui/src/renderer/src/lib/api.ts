@@ -84,6 +84,7 @@ export interface SendQueueItem {
   description: string
   tags: string[]
   has_video: boolean
+  hook_rendered?: boolean | null
   duration: number
   status: string
   error: string
@@ -133,6 +134,7 @@ export const api = {
       captionStyle?: CaptionStyle
       captions?: boolean
       longClips?: boolean
+      autoCutscenes?: boolean
       filter?: FilterName
       longform?: { mode: string; shorts?: boolean } | null
       watermarkProfileId?: number | null
@@ -149,6 +151,7 @@ export const api = {
         caption_style: opts?.captionStyle ?? null,
         captions: opts?.captions ?? null,
         long_clips: opts?.longClips ?? null,
+        auto_cutscenes: opts?.autoCutscenes ?? null,
         filter: opts?.filter && opts.filter !== 'none' ? opts.filter : null,
         longform: opts?.longform ?? null,
         watermark_profile_id: opts?.watermarkProfileId ?? null,
@@ -172,6 +175,7 @@ export const api = {
         captions: opts.captions ?? null,
         caption_style: opts.caption_style ?? null,
         long_clips: opts.long_clips ?? null,
+        auto_cutscenes: opts.auto_cutscenes ?? null,
         min_clip_seconds: opts.min_clip_seconds ?? null,
         max_clip_seconds: opts.max_clip_seconds ?? null,
         podcast: opts.podcast ?? null,
@@ -387,7 +391,8 @@ export const api = {
     speakerEdits?: SpeakerTurn[],
     /** The pending Captions switch; undefined = the clip's saved choice. */
     captions?: boolean,
-    c2a?: C2AConfig
+    c2a?: C2AConfig,
+    cutscenes?: import('./types').Cutscene[]
   ) =>
     request<{ url: string }>(`/clips/${clipId}/preview`, {
       method: 'POST',
@@ -402,7 +407,8 @@ export const api = {
         gaming_off: gaming === null,
         speaker_edits: speakerEdits ?? null,
         captions: captions ?? null,
-        c2a: c2a ?? null
+        c2a: c2a ?? null,
+        cutscenes: cutscenes ?? null
       })
     }),
   /** A frame of the clip's SOURCE video, `at` (0-1) of the way through, to

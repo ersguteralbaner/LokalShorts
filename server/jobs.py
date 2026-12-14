@@ -263,6 +263,8 @@ class Worker(threading.Thread):
                         cfg["clips"]["whole"] = True
                         for key in ("longform", "long_clips", "sport", "pipeline", "rate", "edit", "focus"):
                             cfg["clips"].pop(key, None)
+                    if payload.get("auto_cutscenes"):
+                        cfg["clips"]["auto_cutscenes"] = True
                     if payload.get("long_clips"):
                         # TikTok monetization requires >60s: target 61-180s clips.
                         cfg["clips"]["min_duration"] = 61
@@ -877,6 +879,13 @@ class Worker(threading.Thread):
             merged_style = {**render_opts.get("caption_style", {}), **(incoming["caption_style"] or {})}
             render_opts["caption_style"] = merged_style
         render_opts.update({k: v for k, v in incoming.items() if k != "caption_style"})
+        if "cutscenes" in render_opts and float(clip["start_s"]) != start:
+            from video_editor.cutscenes import normalize
+            shift = float(clip["start_s"])-start
+            render_opts["cutscenes"] = normalize(data_dir,[
+                {**s,"start":max(0,s["start"]+shift),"end":s["end"]+shift}
+                for s in normalize(data_dir,render_opts["cutscenes"],float(clip["end_s"])-float(clip["start_s"]))
+            ],end-start)
         if payload.get("context_selection"):
             render_opts["context_selection"] = True
         # Existing unbranded clips stay unbranded when edited.
@@ -945,7 +954,9 @@ class Worker(threading.Thread):
             / f"{_safe_name(video_title, video_id)} [{video_id}]"
         )
         if payload.get("context_selection"):
-            clip_dir = clip_dir / "schnittkontext" / str(clip["id"])
+            # Context renders carry several staged files beside the final clip.
+            # Keep their path independent of the original title and channel.
+            clip_dir = data_dir / "clips" / "schnittkontext" / str(clip["id"])
 
         # Keep the user-facing metadata across the re-render — a re-render
         # never needs a fresh LLM metadata call.
@@ -967,9 +978,15 @@ class Worker(threading.Thread):
         final_path, rendered_opts = _render_files(
             source, candidate, segments, clip_dir, self.config, render_opts, content_lang
         )
-        if render_opts.pop("hook_auto_pending", False) and rendered_opts:
+        if "cutscenes" in render_opts and rendered_opts:
+            render_opts["cutscenes"] = _json.loads(rendered_opts).get("cutscenes",[])
+        render_opts.pop("hook_auto_pending", None)
+        if rendered_opts:
             placed = _json.loads(rendered_opts)
-            render_opts["edit"] = placed.get("edit")
+            render_opts.pop("hook_rendered",None)
+            if "hook_rendered" in placed:
+                render_opts["hook_rendered"] = placed["hook_rendered"]
+                render_opts["edit"] = placed.get("edit")
             if placed.get("hook_suggestion"):
                 render_opts["hook_suggestion"] = placed["hook_suggestion"]
         if rendered_opts and "watermark" in _json.loads(rendered_opts):

@@ -41,7 +41,7 @@ def clean_c2a(value=None):
             'sound_volume': max(0.0, min(1.0, volume))}
 
 
-def apply_c2a(path: Path, cfg: dict, config=None, *, hook=None, canvas=None):
+def apply_c2a(path: Path, cfg: dict, config=None, *, hook=None, canvas=None, font="Arial Black"):
     cfg = clean_c2a(cfg)
     path = path.resolve()
     started = time.perf_counter()
@@ -58,6 +58,11 @@ def apply_c2a(path: Path, cfg: dict, config=None, *, hook=None, canvas=None):
     except (KeyError, ValueError, TypeError):
         duration = float(data['format']['duration'])
     start = max(0, duration - cfg['seconds'])
+    if hook is not None and hook.get("placement") != "manual":
+        # ASS uses centiseconds. Round down so the hook cannot survive into
+        # the first frame of the CTA, including a very short intro.
+        hook_end = math.floor(min(start,float(hook['seconds']))*100)/100
+        hook = {**hook,'seconds':hook_end} if hook_end >= .1 else None
     fade = min(0.25, (duration - start) / 3)
     w, h = int(stream['width']), int(stream['height'])
     # Preserve the artwork aspect ratio even on landscape output.
@@ -92,7 +97,7 @@ def apply_c2a(path: Path, cfg: dict, config=None, *, hook=None, canvas=None):
         if hook is not None:
             from video_editor.overlay import ensure_hook
             ass = path.parent / ('ls_hook_' + uuid.uuid4().hex + '.ass')
-            ensure_hook(None, ass, hook, canvas=canvas or (w, h))
+            ensure_hook(None, ass, hook, canvas=canvas or (w, h),font=font)
             graph += f';[v]subtitles={ass.name}[finalv]'
         enc = video_encoder_args(config)
         prefix = cmd + ['-filter_complex', graph, '-map', '[finalv]' if ass else '[v]', *audio_args]

@@ -1,8 +1,10 @@
-LokalShorts Kitty Web 0.1.40 · Komplettversion
+LokalShorts Kitty Web 0.1.55 · Komplettversion
 
 Installation in einem neuen Ordner
 
-1. Das ZIP vollständig entpacken und den entpackten Ordner öffnen.
+1. Im Explorer mit Rechtsklick auf das ZIP „Alle extrahieren“ wählen.
+   Einen kurzen Zielpfad nutzen, zum Beispiel %USERPROFILE%\LokalShorts-055.
+   Setup.cmd anschließend aus dem entpackten Ordner starten.
 2. Unter Windows Python 3.11 oder 3.12 (64 Bit) sowie Node.js 22 oder neuer
    bereitstellen. Für die lokale KI wird Ollama separat installiert.
 3. Setup.cmd einmal ausführen. Das Setup richtet die Python-Umgebung ein,
@@ -36,4 +38,5 @@ im Hauptordner die Prüfsummen für die eigene Arbeitskopie aktualisieren:
 Danach mit Start.cmd wie gewohnt starten. Das Skript aktualisiert die
 Prüfsummen im lokalen WEB-RELEASE.json. Die Versionsprüfung bleibt aktiv.
 
-
+Für den optionalen GitHub-Push gibt es das separate Paket
+LokalShorts-0.1.55-GitHub-Import.zip mit Push-GitHub.cmd.

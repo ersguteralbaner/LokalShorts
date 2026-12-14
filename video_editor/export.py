@@ -17,12 +17,16 @@ from video_editor.cuts import concat_graph
 from video_editor.timeline import EditList
 
 
-def _seek_ranges(source, start, edit):
-    """Seek each kept section directly, so a long gap is never decoded."""
-    audio = subprocess.run(
+def _has_audio(source):
+    return bool(subprocess.run(
         [ffprobe(), "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=index",
          "-of", "csv=p=0", str(source)], capture_output=True, text=True, timeout=15, check=True,
-    ).stdout.strip()
+    ).stdout.strip())
+
+
+def _seek_ranges(source, start, edit):
+    """Seek each kept section directly, so a long gap is never decoded."""
+    audio = _has_audio(source)
     inputs, filters, streams = [], [], []
     for i, (a, b) in enumerate(edit.keep):
         length = b - a
@@ -61,6 +65,7 @@ def apply_edits(
     final: this pass IS the clip (horizontal and Vertical Live clips with
     edits): written with final_movflags(), so its first frame is at 0 in
     every app."""
+    with_music = edit.music is not None and Path(edit.music["path"]).is_file()
     if source_start is not None and edit.keep:
         inputs, graph_parts = _seek_ranges(input_path, source_start, edit)
         video_out, audio_out = "[vcut]", "[acut]"
@@ -70,9 +75,12 @@ def apply_edits(
         music_input = 1
         graph_parts = []
         audio_label = "0:a"
+        if with_music and not _has_audio(input_path):
+            graph_parts.append(f"anullsrc=r=48000:cl=stereo,atrim=duration={edit.duration:.3f}[asilent]")
+            audio_label = "asilent"
         mf = mute_filter(edit.mutes)
         if mf:
-            graph_parts.append(f"[0:a]{mf}[amuted]")
+            graph_parts.append(f"[{audio_label}]{mf}[amuted]")
             audio_label = "amuted"
 
         if edit.keep is not None:
@@ -85,8 +93,6 @@ def apply_edits(
     # Background music: looped to the clip length, at its own volume, and
     # (optionally) DUCKED under the voice via sidechain compression — the
     # music dips automatically whenever the creator talks.
-    with_music = edit.music is not None and Path(edit.music["path"]).exists()
-
     # Voice chain: loudness (first, so fades still shape the end) + speed +
     # volume/mute + fades (final timeline).
     voice_label = "avoice" if with_music else "aout"
@@ -139,7 +145,7 @@ def apply_edits(
     ]
     workdir = ass_path.parent if ass_path is not None else None
     result = subprocess.run(cmd, capture_output=True, text=True, cwd=workdir)
-    if result.returncode and source_start is not None and enc != CPU_ARGS:
+    if result.returncode and (source_start is not None or with_music) and enc != CPU_ARGS:
         from video.cutter import _swap_encoder
         result = subprocess.run(_swap_encoder(cmd, enc, CPU_ARGS), capture_output=True, text=True, cwd=workdir)
     if result.returncode != 0:

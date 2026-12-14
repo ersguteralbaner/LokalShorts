@@ -10,7 +10,7 @@ from starlette.responses import HTMLResponse, PlainTextResponse, JSONResponse, R
 from starlette.staticfiles import StaticFiles
 from starlette.datastructures import Headers, MutableHeaders
 
-WEB_LAN_RELEASE = "0.1.40"
+WEB_LAN_RELEASE = "0.1.55"
 
 
 # Restrict the password-free mode to actual private IP addresses, not every

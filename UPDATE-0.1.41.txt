@@ -1,0 +1,25 @@
+LokalShorts Kitty Web 0.1.41
+
+Windows-Setup
+- Die Komplettversion vollständig in einen kurzen Ordner entpacken,
+  zum Beispiel %USERPROFILE%\LokalShorts-041. Setup.cmd von dort starten.
+
+Videos hinzufügen
+- Vor dem Start der Analyse bei einem YouTube-Link, einer unterstützten
+  Video-URL oder einer lokalen Videodatei „Automatische Cutscenes“ aktivieren.
+- Den Pexels-API-Schlüssel in der App hinterlegen oder beim Start
+  die Umgebungsvariable PEXELS_API_KEY setzen.
+- Das gewählte KI-Modell schlägt passende Einblendungen vor und LokalShorts
+  sucht passendes Stockmaterial bei Pexels. Die ursprüngliche Tonspur bleibt hörbar.
+
+Clip-Editor
+- Im Reiter „Cutscenes“ auf ein hervorgehobenes Wort klicken, um zur
+  Stelle zu springen und danach zu suchen. Die Suche lässt sich bearbeiten.
+- „KI-Vorschläge“ liefert Suchbegriffe und passende Stellen im Clip.
+- Ein Foto oder Video auswählen und Start und Ende bei Bedarf bearbeiten.
+  Mehrere Einblendungen sind möglich. Anschließend die Vorschau
+  aktualisieren oder die Änderungen anwenden.
+
+GitHub
+- Das separate Git-Import-Paket enthält den Quellstand und Push-GitHub.cmd.
+  Der Push wird lokal gestartet und braucht Schreibzugriff auf das Repository.

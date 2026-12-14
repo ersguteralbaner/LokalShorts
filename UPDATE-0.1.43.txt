@@ -1,0 +1,15 @@
+LokalShorts Kitty Web 0.1.43
+
+Hintergrundmusik im Audio-Reiter
+- Beim ersten Öffnen analysiert das ausgewählte KI-Modell die Stimmung
+  anhand des Clip-Transkripts und sucht bis zu fünf passende Titel.
+- Die Online-Suche läuft über Openverse mit Musik von Jamendo. Die Suche
+  braucht keinen zusätzlichen API-Schlüssel. LokalShorts bevorzugt
+  Instrumentaltitel und zeigt Quellen und CC0- bzw. CC-BY-Lizenzen an.
+- Mit eigener Suche Titel finden, anhören und übernehmen. Bei selteneren
+  Suchbegriffen zeigt der Editor die verfügbaren Treffer.
+- Eigene Musikdateien lassen sich im selben Bereich laden.
+- Die Auswahl wird in der echten Clip-Vorschau und im Export zum
+  Originalton gemischt. Lautstärke und Absenkung beim Sprechen einstellen.
+- Bei übernommenen Online-Titeln kann die vollständige Quellenangabe
+  für die Videobeschreibung kopiert werden.

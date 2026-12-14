@@ -1,0 +1,6 @@
+LokalShorts Kitty Web 0.1.47
+
+Das Sichtungstempo bleibt im Editor beim Laden der Vorschau,
+beim Wechsel zur berechneten Vorschau und bei der Rückkehr zur
+ursprünglichen Vorschau wirksam. Die Einstellung ändert nur die
+Wiedergabe im Editor. Das Exporttempo wird weiter unter „Effekte“ gewählt.

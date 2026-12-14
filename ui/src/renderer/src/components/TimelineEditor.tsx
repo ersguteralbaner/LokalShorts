@@ -20,6 +20,8 @@ import type {
 import FeatureBoundary from './FeatureBoundary'
 import GamingLayoutEditor from './GamingLayoutEditor'
 import LocalShortsContext from './LocalShortsContext'
+import CutscenesPanel from './CutscenesPanel'
+import SoundtrackPanel from './SoundtrackPanel'
 import { API_BASE } from '../lib/api'
 import EditSuggestions from './EditSuggestions'
 import c2aArtwork from '../assets/c2a.png'
@@ -86,6 +88,7 @@ type Tab =
   | 'motion'
   | 'watermark'
   | 'hook'
+  | 'cutscenes'
   | 'c2a'
   | 'color'
   | 'ai'
@@ -97,6 +100,7 @@ const TABS: { id: Tab; label: string; icon: JSX.Element }[] = [
   { id: 'audio', label: 'Audio', icon: <Note /> },
   { id: 'motion', label: 'Effects', icon: <Zap /> },
   { id: 'hook', label: 'Hook Title', icon: <span className="font-bold">T</span> },
+  { id: 'cutscenes', label: 'Cutscenes', icon: <Film /> },
   { id: 'c2a', label: 'C2A Overlay', icon: <YouTubeIcon /> },
   { id: 'watermark', label: 'Watermark', icon: <Badge /> },
   { id: 'color', label: 'Color', icon: <Palette /> },
@@ -234,6 +238,7 @@ function describeSplit(g: GamingSettings, pending: boolean): string {
 export default function TimelineEditor({
   clip,
   videoRef,
+  previewSrc,
   onChanged,
   onPreview,
   onLiveOverlay,
@@ -247,6 +252,7 @@ export default function TimelineEditor({
 }: {
   clip: Clip
   videoRef: React.RefObject<HTMLVideoElement>
+  previewSrc: string | null
   onChanged: () => void
   onPreview: (url: string | null) => void
   onLiveOverlay: (o: LiveOverlay | null) => void
@@ -278,6 +284,8 @@ export default function TimelineEditor({
   // Apply sends them, so the clip records which suggestions it now has.
   const [uses, setUses] = useState<Record<string, UseDelta>>({})
   const [words, setWords] = useState<Word[]>([])
+  const [cutscenes, setCutscenes] = useState(clip.render_opts?.cutscenes ?? [])
+  useEffect(() => { setCutscenes(clip.render_opts?.cutscenes ?? []) }, [clip.id])
   // Whether api.clipWords has answered for this clip. Until it has, a
   // suggested mute can't hide its words in the captions, so its Use waits.
   const [wordsRead, setWordsRead] = useState(false)
@@ -315,6 +323,10 @@ export default function TimelineEditor({
   const [captionsOn, setCaptionsOn] = useState(storedCaptionsOn)
   // Which editing panel is open (CapCut-style tabs replace the old stack).
   const [activeTab, setActiveTab] = useState<Tab>('captions')
+  const chooseTool = (tab: Tab): void => {
+    if ((tab === 'hook' || tab === 'captions') && draftActive) backToOriginal()
+    setActiveTab(tab)
+  }
   // Read synchronously from the localStorage mirror so the FIRST paint is
   // already right. Asking the API first would flash a YouTube tab in and out
   // of the strip on every editor open for people who have it switched off.
@@ -353,9 +365,11 @@ export default function TimelineEditor({
   const [c2a, setC2A] = useState<C2AConfig>(storedC2A)
   const patchHook = (patch: Partial<HookTitle>): void => {
     if (draftActive) backToOriginal()
-    setEdit(prev => ({ ...prev, hook: { text: '', seconds: 86400, ...prev.hook, ...patch } }))
+    setEdit(prev => ({ ...prev, hook: { text: '', seconds: 86400,
+      placement: prev.hook?.placement ?? (prev.hook?.x !== undefined && prev.hook?.y !== undefined ? 'manual' : 'auto'),
+      ...prev.hook, ...patch } }))
   }
-  hookMoveRef.current = (x, y) => patchHook({ x, y })
+  hookMoveRef.current = (x, y) => patchHook({ x, y, placement:'manual' })
   hookResizeRef.current = (max_width) => patchHook({ max_width })
   captionMoveRef.current = (x, y) => setCaptionStyle(s => ({ ...s, position: 'custom', x, y }))
   // What a click on a transcript word does: mute it; with "Edit caption text"
@@ -443,13 +457,25 @@ export default function TimelineEditor({
     bakedRemovedRef.current = bakedRemoved
   })
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = videoRef.current
     if (!el) return
-    if (draftActive) {
-      el.playbackRate = viewRate
-      return
+    // A rendered preview already includes the edit speed. The unrendered
+    // player simulates only the difference from the clip's baked version.
+    const rate = previewSrc ? viewRate
+      : Math.max(0.25, Math.min(16, viewRate * (edit.speed ?? 1) / (baked?.speed ?? 1)))
+    const applyRate = (): void => {
+      el.defaultPlaybackRate = rate
+      el.playbackRate = rate
     }
+    applyRate()
+    el.addEventListener('loadedmetadata', applyRate)
+    return () => el.removeEventListener('loadedmetadata', applyRate)
+  }, [clip.id, previewSrc, videoRef, viewRate, edit.speed, baked?.speed])
+
+  useEffect(() => {
+    const el = videoRef.current
+    if (!el || draftActive || previewSrc) return
     let raf = 0
     let lastShown = -1
     const tick = (): void => {
@@ -476,16 +502,14 @@ export default function TimelineEditor({
         !(baked?.mutes ?? []).some(([a, b]) => tOrig >= a && tOrig <= b)
       el.muted = e.mute_all || inNewMute
       if (!el.muted) el.volume = Math.max(0, Math.min(1, e.volume))
-      el.playbackRate = Math.max(0.25, Math.min(16, viewRate * (e.speed ?? 1) / (baked?.speed ?? 1)))
     }
     raf = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(raf)
       el.muted = false
       el.volume = 1
-      el.playbackRate = 1
     }
-  }, [baked, duration, videoRef, draftActive, viewRate])
+  }, [baked, clip.id, duration, videoRef, draftActive, previewSrc])
 
   const push = (next: EditData): void => {
     setHistory((h) => pushed<Past>(h, { edit }))
@@ -517,14 +541,25 @@ export default function TimelineEditor({
     })
   }
 
-  const seekOrig = (t: number, hold = false): void => {
+  const seekOrig = (t: number, hold = false, fileTime?: number): void => {
     const el = videoRef.current
     if (!el) return
     const clamped = Math.max(0, Math.min(duration, t))
     scrubbing.current = true // keep the auto-skip from yanking the playhead back
-    el.currentTime = origToBaked(clamped, baked?.keep)
+    el.currentTime = fileTime ?? origToBaked(clamped, baked?.keep)
     setPlayhead(clamped)
     if (!hold) window.setTimeout(() => (scrubbing.current = false), 250)
+  }
+
+  const seekCutscene = (start: number): void => {
+    const el = videoRef.current
+    if (!el) return
+    el.pause()
+    // Use the edits actually baked into the file on screen, even for an
+    // older rendered draft with newer unsaved edits in the timeline.
+    const rendered = previewSrc && draftEditJson ? (JSON.parse(draftEditJson) as { e: EditData }).e : baked
+    const fileTime = origToBaked(Math.max(0, Math.min(duration, start)), rendered?.keep) / (rendered?.speed ?? 1)
+    seekOrig(start, false, fileTime)
   }
 
   // ---- scrubbing: press and DRAG anywhere on the timeline to move through
@@ -881,6 +916,7 @@ export default function TimelineEditor({
   const c2aDirty = !clip.render_opts?.c2a || (c2a.enabled && clip.render_opts.c2a.sound_enabled === undefined) || JSON.stringify(c2a) !== JSON.stringify(storedC2A)
   const hookDirty = JSON.stringify(edit.hook) !== JSON.stringify(baked?.hook ?? null)
   const dirty =
+    JSON.stringify(cutscenes) !== JSON.stringify(clip.render_opts?.cutscenes ?? []) ||
     c2aDirty ||
     layoutDirty ||
     gamingDirty ||
@@ -893,6 +929,7 @@ export default function TimelineEditor({
     JSON.stringify(edit) !== JSON.stringify({ ...defaultEdit(duration), ...(baked ?? {}) })
   const pendingJson = (): string =>
     JSON.stringify({
+      cutscenes,
       e: edit,
       l: layout,
       g: gaming,
@@ -973,6 +1010,11 @@ export default function TimelineEditor({
         payload = {
           hook: hookPending,
           hookEditing: activeTab === 'hook',
+          hookCtaStart: c2a.enabled && hookPending &&
+            (hookPending.placement === 'auto' ||
+             (hookPending.placement !== 'manual' && (hookPending.x === undefined || hookPending.y === undefined)))
+            ? Math.max(0, keep.reduce((sum,[a,b])=>sum+b-a,0)/(edit.speed || 1)-c2a.seconds)
+            : undefined,
           captionEditing,
           captionHitTargetOnly: captionEditing && !capsDirty && captionsBurned,
           speed: edit.speed,
@@ -1010,7 +1052,8 @@ export default function TimelineEditor({
         gamingDirty ? gaming : undefined,
         speakerDirty ? pendingSpeakerEdits() : undefined,
         captionsDirty ? captionsOn : undefined,
-        c2a
+        c2a,
+        cutscenes
       )
       setDraftEditJson(pendingJson())
       onPreview(res.url)
@@ -1103,7 +1146,8 @@ export default function TimelineEditor({
    *  here would go stale the first time a new edit type is added. */
   const buildRenderOpts = (): Record<string, unknown> => {
     const renderOpts: Record<string, unknown> = {
-      edit: isDefault(edit, duration) ? null : edit
+      edit: isDefault(edit, duration) ? null : edit,
+      cutscenes
     }
     if (layoutDirty) renderOpts.crop = layout
     // null turns the split off for this clip; settings turn it on or change it.
@@ -1452,7 +1496,7 @@ export default function TimelineEditor({
         </p>
         <div className="flex gap-3 text-xs items-center">
           <button
-            className="text-muted hover:text-ink inline-flex items-center gap-1.5"
+            className="text-muted hover:text-ink hidden lg:inline-flex items-center gap-1.5"
             onClick={() => setShowKeys(true)}
             title={t("Keyboard shortcuts (?)")}
             aria-label={t("Show keyboard shortcuts")}
@@ -1510,9 +1554,9 @@ export default function TimelineEditor({
 
       {/* timeline — press and DRAG anywhere to scrub; zoom in for precise cuts */}
       <div className="space-y-1">
-        <div className="flex items-center gap-1.5 text-xs">
+        <div className="timeline-zoom flex items-center gap-1.5 text-xs">
           <span className="text-muted mr-auto">
-            Timeline · Ctrl+scroll to zoom{zoom > 1 ? ' · scroll to move around' : ''}
+            Timeline<span className="hidden lg:inline"> · Ctrl+scroll to zoom{zoom > 1 ? ' · scroll to move around' : ''}</span>
           </span>
           <button
             className="bg-raised w-6 h-6 rounded hover:bg-raised/70 disabled:opacity-40 leading-none"
@@ -1636,7 +1680,7 @@ export default function TimelineEditor({
         </div>
       </div>
 
-      <div className="flex gap-2 flex-wrap text-xs">
+      <div className="trim-actions flex gap-2 flex-wrap text-xs">
         <button
           className="bg-raised px-2.5 py-1.5 rounded-md hover:bg-raised/70 inline-flex items-center gap-1.5"
           onClick={() => trimToPlayhead('start')}
@@ -1688,7 +1732,16 @@ export default function TimelineEditor({
       </div>
 
       {/* ── editing tabs (grouped, CapCut-style) ── */}
-      <div className="flex gap-0.5 border-b border-raised/60 text-xs overflow-x-auto" role="tablist">
+      <div id="editing-tools" className="flex items-center gap-2 lg:hidden">
+        <select aria-label="Werkzeug" className="input flex-1 min-w-0 font-medium text-accent"
+          value={activeTab} onChange={event => chooseTool(event.target.value as Tab)}>
+          {tabs.map(tab => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
+        </select>
+        <button className="btn-ghost text-sm" onClick={() => videoRef.current?.scrollIntoView({block:'center'})}>
+          ↑ Video
+        </button>
+      </div>
+      <div className="hidden lg:flex gap-0.5 border-b border-raised/60 text-xs overflow-x-auto" role="tablist">
         {tabs.map((t) => {
           const changed =
             (t.id === 'captions' && (styleDirty || captionsDirty || wordEdits.length > 0 || speakerDirty)) ||
@@ -1702,7 +1755,7 @@ export default function TimelineEditor({
               key={t.id}
               role="tab"
               aria-selected={activeTab === t.id}
-              onClick={() => { if ((t.id === 'hook' || t.id === 'captions') && draftActive) backToOriginal(); setActiveTab(t.id) }}
+              onClick={() => chooseTool(t.id)}
               className={`px-3 py-1.5 -mb-px border-b-2 whitespace-nowrap ${
                 activeTab === t.id
                   ? 'border-accent text-accent font-medium'
@@ -2020,6 +2073,9 @@ export default function TimelineEditor({
         </div>
       )}
 
+      <SoundtrackPanel key={clip.id} active={activeTab === 'audio'} clipId={clip.id}
+        music={edit.music} onChange={(music) => push({ ...edit, music })} />
+
       {/* layout override (vertical Shorts only) — in the Effects tab */}
       {activeTab === 'motion' && !isLandscape && isVerticalLive && (
         <p className="text-xs text-muted">Layout: Vertical Live keeps the stream’s own 9:16 layout.</p>
@@ -2088,6 +2144,9 @@ export default function TimelineEditor({
         />
       )}
 
+      {activeTab === 'cutscenes' && <CutscenesPanel key={clip.id} clipId={clip.id} words={words}
+        duration={duration} scenes={cutscenes} landscape={isLandscape} onChange={setCutscenes}
+        onSeek={seekOrig} onSeekScene={seekCutscene} />}
       {activeTab === 'hook' && (
         <div className="space-y-3 text-xs">
           <label className="block">Hook Title
@@ -2133,7 +2192,7 @@ export default function TimelineEditor({
             <div className="flex flex-wrap items-center gap-3">
               <label>Dauer <select className="input" value={edit.hook.seconds} onChange={e=>patchHook({seconds:Number(e.target.value)})}>{[2,3,5,8].map(s=><option key={s} value={s}>{s}s</option>)}{Array.from(new Set([10,15,20,30,45,60,86400,edit.hook.seconds])).filter(v=>![2,3,5,8].includes(v)).sort((a,b)=>a-b).map(s=><option key={s} value={s}>{s===86400?'Dauerhaft':`${s}s`}</option>)}</select></label>
               <label>Eigene Dauer (s) <input className="input !w-20" type="number" min={1} max={86400} value={edit.hook.seconds} onChange={e=>patchHook({seconds:Math.max(1,Math.min(86400,Number(e.target.value)))})}/></label>
-              <button className="btn" onClick={()=>patchHook({x:.5,y:.13,align:'center'})}>Position zurücksetzen</button>
+              <button className="btn" onClick={()=>patchHook({x:.5,y:.13,align:'center',placement:'auto'})}>Position zurücksetzen</button>
               <button className="text-red-400" onClick={()=>{if(draftActive) backToOriginal(); setEdit(prev=>({...prev,hook:null}))}}>Titel entfernen</button>
             </div>
           </>}

@@ -1,0 +1,6 @@
+LokalShorts Kitty Web 0.1.54
+
+Die Weboberfläche passt sich automatisch an die Bildschirmbreite an.
+Auf dem Handy öffnet das Menü oben links die Hauptseiten. Im Editor scrollt das Video mit dem Inhalt. Unter der Zeitleiste stehen die Werkzeuge in einer Auswahlliste. Mit „↑ Video“ geht es zur Vorschau zurück.
+Die Liste verarbeiteter Videos im Dashboard zeigt die Einträge untereinander.
+Nach dem Update den Webserver neu starten und die Seite auf dem Handy neu laden.

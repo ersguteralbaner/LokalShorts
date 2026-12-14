@@ -1,0 +1,7 @@
+LokalShorts Kitty Web 0.1.49
+
+Beim Merken einer Cutscene lassen sich mehrere Stichwörter durch Kommas
+trennen, zum Beispiel Dienstag, Mittwoch, Donnerstag. Jedes Stichwort
+findet dieselbe Cutscene. Passende gemerkte Dateien erscheinen beim
+Öffnen des Cutscenes-Reiters, wenn eines ihrer Stichwörter im
+Clip-Transkript vorkommt. Die vorhandene Merkliste bleibt verfügbar.

@@ -50,6 +50,22 @@ export interface StudioTarget {
 
 export default function App(): JSX.Element {
   const [page, setPage] = useState<Page>('dashboard')
+  const [menuOpen, setMenuOpen] = useState(false)
+  useEffect(() => {
+    setMenuOpen(false)
+    document.querySelector('main')?.scrollTo(0, 0)
+  }, [page])
+  useEffect(() => {
+    if (!menuOpen) return
+    const close = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        setMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown', close, true)
+    return () => window.removeEventListener('keydown', close, true)
+  }, [menuOpen])
   const [studioTarget, setStudioTarget] = useState<StudioTarget | null>(null)
   const [creatorTarget, setCreatorTarget] = useState<number | null>(null)
   // First run: walk the creator through what the installer can't bundle
@@ -163,9 +179,18 @@ export default function App(): JSX.Element {
   }
 
   return (
-    <ClipUpdatesProvider><div className="flex h-screen" key={locale}>
+    <ClipUpdatesProvider><div className="app-shell flex h-screen" key={locale}>
+      <header className="mobile-header">
+        <button type="button" aria-controls="app-navigation" aria-expanded={menuOpen}
+          aria-label={menuOpen ? 'Menü schließen' : 'Menü öffnen'}
+          onClick={() => setMenuOpen(open => !open)}>
+          <span aria-hidden>{menuOpen ? '×' : '☰'}</span>
+        </button>
+        <strong className="truncate">{t(NAV.find(item => item.id === page)!.label)}</strong>
+        <img src={mascot} alt="Clips Kitty" width={32} height={32} className="ml-auto" />
+      </header>
       <ApprovalCards onOpen={videoId => { setStudioTarget({videoId}); setPage('studio') }} />
-      <aside className="w-52 shrink-0 bg-surface border-r border-raised/60 flex flex-col">
+      <aside id="app-navigation" data-open={menuOpen} className="w-52 shrink-0 bg-surface border-r border-raised/60 flex flex-col">
         {/* Same lockup as the website header: Clippy, then the name and
             tagline stacked beside him. `min-w-0` on the text column so a
             longer translated tagline wraps instead of pushing Clippy out of
@@ -189,7 +214,11 @@ export default function App(): JSX.Element {
           {NAV.map((item) => (
             <button
               key={item.id}
-              onClick={() => setPage(item.id)}
+              aria-current={page === item.id ? 'page' : undefined}
+              onClick={() => {
+                setMenuOpen(false)
+                setPage(item.id)
+              }}
               className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 transition-colors ${
                 page === item.id
                   ? 'bg-accent/15 text-accent font-medium'
@@ -236,7 +265,7 @@ export default function App(): JSX.Element {
           </p>
         </div>
       </aside>
-      <main className="flex-1 overflow-y-auto flex flex-col">
+      <main data-page={page} className="min-w-0 min-h-0 flex-1 overflow-y-auto flex flex-col">
         <UpdateBanner />
         {page === 'dashboard' && <Dashboard onOpenInStudio={openInStudio} />}
         {page === 'queue' && <Queue onOpenInStudio={(videoId) => openInStudio(videoId)} />}

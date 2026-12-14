@@ -2,22 +2,26 @@
 The local face detectors and sampled texture/motion scores are heuristics, not
 semantic object recognition. No network or new model downloads are required.
 """
+import math
 import re
 import subprocess
 import uuid
 from functools import cache
 from pathlib import Path
 
-from video_editor.overlay import _rounded_events, ensure_hook
+from video_editor.overlay import _hook_text_layout, _rounded_events, ensure_hook
 
 PERMANENT = 86400
 TOP_MARGIN = .085
 PREFERRED_TOP = .135
 
 
-def hook_extent(hook, canvas):
+def hook_extent(hook, canvas, font="Arial Black"):
     """Conservative full block extent from the same ASS drawings used to burn."""
-    lines = _rounded_events({**hook, 'x': .5, 'y': .5, 'align': 'center'}, canvas, 'Arial').splitlines()
+    if hook.get("background") != "rounded":
+        _, size, _, wrapped, _, width = _hook_text_layout(hook,canvas,font)
+        return width/canvas[0], (len(wrapped)*size*1.45+12)/canvas[1]
+    lines = _rounded_events({**hook, 'x': .5, 'y': .5, 'align': 'center'}, canvas, font).splitlines()
     xs, ys = [], []
     for line in lines:
         if r'\p1}' not in line:
@@ -52,25 +56,28 @@ def _pose_heads(frame, weights):
     return boxes
 
 
-def choose_position(extent, faces_by_frame, activity=None, seams=(), reserved=()):
+def choose_position(extent, faces_by_frame, activity=None, seams=(), reserved=(), *,
+                    protected=(), preferred_y=None, centered=False, top_margin=TOP_MARGIN):
     """Choose a clear seam or upper position. Never accept a detected face hit."""
     w, h = extent
     w, h = w+.016, h+.010
-    xs = tuple(i/100 for i in range(20,81,3)) + (.5,)
-    ys = tuple(i/100 for i in range(9,81)) + (PREFERRED_TOP, TOP_MARGIN+h/2)
+    xs = (.5,) if centered else tuple(i/100 for i in range(20,81,3)) + (.5,)
+    ys = tuple(i/100 for i in range(9,81)) + (PREFERRED_TOP, top_margin+h/2)
+    if preferred_y is not None:
+        ys = (preferred_y, *ys)
     faces = [f for frame in faces_by_frame for f in frame]
     scores = []
     for y in (*seams, *ys):
         distance = min((abs(y-s) for s in seams), default=1.0)
         for x in xs:
             box = (x-w/2,y-h/2,x+w/2,y+h/2)
-            if box[0]<.02 or box[2]>.98 or box[1]<TOP_MARGIN-1e-8 or box[3]>.81:
+            if box[0]<.02 or box[2]>.98 or box[1]<top_margin-1e-8 or box[3]>.81:
                 continue
-            if any(overlap(box,f)>0 for f in faces):
+            if any(overlap(box,f)>0 for f in faces) or any(overlap(box,r)>0 for r in protected):
                 continue
             above = all(box[3] <= f[1] for f in faces if box[0]<f[2] and box[2]>f[0])
             # Try the exact divider first, then its immediate neighborhood.
-            tier = (0 if distance < 1e-6 else 1 if distance <= .055 else
+            tier = (-1 if y == preferred_y else 0 if distance < 1e-6 else 1 if distance <= .055 else
                     2 if y <= .34 and above else 3 if y <= .34 else 4)
             blocked = sum(overlap(box,r) for r in reserved) + overlap(box,(.87,.35,1,1))
             detail = 0 if activity is None else activity(box)
@@ -80,7 +87,7 @@ def choose_position(extent, faces_by_frame, activity=None, seams=(), reserved=()
     return min(scores)[1] if scores else None
 
 
-def _sample(path, seconds=PERMANENT):
+def _sample(path, seconds=PERMANENT, tail_seconds=0):
     import cv2
     import numpy as np
     cap = cv2.VideoCapture(str(path))
@@ -88,7 +95,8 @@ def _sample(path, seconds=PERMANENT):
     try:
         count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         fps = cap.get(cv2.CAP_PROP_FPS) or 30
-        if count <= 0:
+        visible = min(seconds,count/fps-tail_seconds)
+        if count <= 0 or visible < .1:
             return frames, faces
         n = max(1,min(48, int(count/fps/1.5)+2))
         from core.binaries import haar_cascade, yolo_weights
@@ -103,7 +111,7 @@ def _sample(path, seconds=PERMANENT):
                     detectors.append((detector,profile))
         if not detectors:
             raise RuntimeError("No face detector available for automatic hook placement")
-        count = min(count, max(1, int(seconds*fps)))
+        count = min(count, max(1, int(visible*fps)))
         n = min(n,count)
         weights = yolo_weights("yolov8n-pose.pt")
         use_pose = Path(weights).is_file()
@@ -185,22 +193,54 @@ def _cta_box(canvas):
             (w-ww)/(2*w)+c/iw*ww/w, (h-hh)/(2*h)+d/ih*hh/h)
 
 
-def smart_position(path, hook, canvas, *, gaming=None, captions=None, c2a=True, watermark=None):
+def caption_band(ass, style, canvas):
+    """Reserve a full-width band for the longest rendered caption."""
+    from video.captions import custom_caption_center
+
+    w,h = canvas
+    scale = h / 1920
+    font = max(24,round(max(40,min(140,int(style.get("font_size",84))))*scale))
+    available = max(1,w-120)
+    max_rows = 2
+    for event in ass.read_text(encoding="utf-8").splitlines():
+        if not event.startswith("Dialogue:"):
+            continue
+        text = re.sub(r"\{[^}]*\}", "", event.split(",",9)[-1])
+        rows = sum(max(1,math.ceil(len(line)*font*.95/available)) for line in text.split(r"\N"))
+        max_rows = max(max_rows,rows)
+    height = (max_rows * font * 1.4 + 22) / h
+    pos = style.get("position","bottom")
+    if pos == "top":
+        top,bottom = 140/1920,140/1920+height
+    elif pos == "bottom" or pos not in ("middle","custom"):
+        top,bottom = 1-440/1920-height,1-440/1920
+    else:
+        center = custom_caption_center(style)
+        y = center[1] if center else .5
+        top,bottom = y-height/2,y+height/2
+    return (0,max(0,top-.014),1,min(1,bottom+.014))
+
+
+def smart_position(path, hook, canvas, *, gaming=None, captions=None, c2a=True, watermark=None,
+                   caption_box=None, center_hook=False, tail_seconds=0, font="Arial Black",
+                   samples=None, top_margin=TOP_MARGIN):
     import numpy as np
     import cv2
-    extent=hook_extent(hook,canvas)
-    frames,faces=_sample(path, float(hook.get("seconds",PERMANENT)))
+    extent=hook_extent(hook,canvas,font)
+    frames,faces=(samples if samples is not None
+                  else _sample(path, float(hook.get("seconds",PERMANENT)),tail_seconds))
     if not frames:
         return None
     reserved=[]
-    if captions is not None:
+    protected = [caption_box] if caption_box is not None else []
+    if captions is not None and caption_box is None:
         position=(captions or {}).get('position','bottom')
         if position == 'custom':
             from video.captions import custom_caption_center
             x, y = custom_caption_center(captions)
-            reserved.append((max(0,x-.46),max(0,y-.09),min(1,x+.46),min(1,y+.09)))
+            protected.append((max(0,x-.46),max(0,y-.09),min(1,x+.46),min(1,y+.09)))
         else:
-            reserved.append({'top':(.04,.04,.96,.20),'middle':(.04,.41,.96,.59),'bottom':(.04,.69,.96,.88)}.get(position,(.04,.69,.96,.88)))
+            protected.append({'top':(.04,.04,.96,.20),'middle':(.04,.41,.96,.59),'bottom':(.04,.69,.96,.88)}.get(position,(.04,.69,.96,.88)))
     if c2a and (box := _cta_box(canvas)):
         reserved.append(box)
     if watermark:
@@ -224,10 +264,46 @@ def smart_position(path, hook, canvas, *, gaming=None, captions=None, c2a=True, 
             x1,y1,x2,y2=box
             patch=heat[int(y1*h):max(int(y1*h)+1,int(y2*h)),int(x1*w):max(int(x1*w)+1,int(x2*w))]
             return float(patch.mean()) if patch.size else 1
-    return choose_position(extent,faces,activity,_seams(frames,gaming),reserved)
+    preferred = caption_box[1]-extent[1]/2-.013 if caption_box is not None else None
+    return choose_position(extent,faces,activity,_seams(frames,gaming),reserved,
+                           protected=protected,preferred_y=preferred,centered=center_hook,
+                           top_margin=top_margin)
 
 
-def burn_hook(path: Path, hook, canvas, config):
+def layout_hook(path, hook, canvas, *, tail_seconds=0, **placement):
+    """Keep the original title if it fits, then try a compact safe title."""
+    seconds = float(hook["seconds"])
+    samples = _sample(path,seconds,tail_seconds)
+    if not samples[0]:
+        return None
+
+    def positioned(candidate, frames, margin):
+        point = smart_position(path,candidate,canvas,samples=frames,top_margin=margin,
+                               center_hook=True,c2a=False,**placement)
+        return {**candidate,"x":point[0],"y":point[1]} if point else None
+
+    if result := positioned(hook,samples,TOP_MARGIN):
+        return result
+    size = int(hook.get("font_size",96))
+    compact = {**hook,"max_width":max(.94,hook.get("max_width",.88))}
+    variants = [
+        {**compact,"font_size":font_size} for font_size in
+        dict.fromkeys((size, max(min(size,48), round(size*.9)), max(min(size,48), round(size*.82))))
+    ]
+    for candidate in variants:
+        if result := positioned(candidate,samples,.04):
+            return result
+    # A title may be safe during the intro even when a later scene consumes
+    # that space. Recheck the intro itself before choosing a shorter display.
+    if seconds > 4:
+        intro = _sample(path,4,tail_seconds)
+        for candidate in variants:
+            if result := positioned({**candidate,"seconds":4},intro,.04):
+                return result
+    return None
+
+
+def burn_hook(path: Path, hook, canvas, config, *, font="Arial Black"):
     """One final video encode, preserve audio and use atomic replacement helper."""
     from core.binaries import ffmpeg
     from core.paths import discard
@@ -236,7 +312,7 @@ def burn_hook(path: Path, hook, canvas, config):
     stem='ls_hook_'+uuid.uuid4().hex
     ass=path.parent/(stem+'.ass'); tmp=path.parent/(stem+'.mp4')
     try:
-        ensure_hook(None,ass,hook,canvas=canvas)
+        ensure_hook(None,ass,hook,canvas=canvas,font=font)
         enc=video_encoder_args(config)
         for args in (enc,CPU_ARGS):
             cmd=[ffmpeg(),'-y','-i',str(path.resolve()),'-vf',f'subtitles={ass.name}', '-map','0:v:0','-map','0:a?', '-c:a','copy',*args,*final_movflags(),str(tmp.resolve())]

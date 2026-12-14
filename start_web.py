@@ -11,9 +11,9 @@ except (OSError, ValueError, RuntimeError) as exc:
     sys.exit(str(exc))
 # Refuse to start with an older, partially updated password middleware.
 from server import browser_web
-if getattr(browser_web, 'WEB_LAN_RELEASE', None) != '0.1.40':
+if getattr(browser_web, 'WEB_LAN_RELEASE', None) != '0.1.55':
     sys.exit('LAN-Fix unvollstaendig: server/browser_web.py im aktuellen App-Ordner ersetzen.')
-print('LokalShorts Kitty Web 0.1.40 | Ordner:', root, flush=True)
+print('LokalShorts Kitty Web 0.1.55 | Ordner:', root, flush=True)
 if not (root/'ui/webdist/index.html').is_file():sys.exit('Frontend fehlt. Bitte Setup.cmd ausführen.')
 # Do not inherit a previous session's LAN mode.
 os.environ.pop('KITTY_WEB_LAN_PASSWORD',None)

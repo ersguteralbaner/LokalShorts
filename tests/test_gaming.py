@@ -543,6 +543,8 @@ def _render_clip(pipeline_mod, tmp_path, opts=None, **clips):
 
     config = {"clips": {"captions": False, "outro": False, "vertical": True, **clips},
               "paths": {"data_dir": str(tmp_path)}, "tracking": CONFIG["tracking"]}
+    # The test renderer writes a sentinel, not a decodable file for the CTA pass.
+    opts = {"c2a": {"enabled": False}, **(opts or {})}
     final, opts_json = pipeline_mod._render_files(tmp_path / "s.mp4", ClipCandidate(start=10, end=40, score=80),
                                                   [], tmp_path / "clips", config, opts)
     return final, json.loads(opts_json) if opts_json else {}

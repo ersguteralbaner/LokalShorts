@@ -1,0 +1,6 @@
+LokalShorts Kitty Web 0.1.53
+
+- Manuell platzierte Hook-Titel werden mit ihrer gespeicherten Position, Schriftgröße, Breite und Dauer gerendert. Das gilt auch beim Renderauftrag aus dem Editor für den YouTube-Manager und für vorhandene Titel mit gespeicherter Position.
+- Der Schutz vor Überdeckung von Gesichtern und Captions sowie das Ausblenden zum CTA gelten für die automatische Platzierung. Diese versucht bei Bedarf eine kompaktere Position oder einen kürzeren Einstieg.
+- Wenn ein automatischer Titel keinen freien Platz findet, steht ein Hinweis im YouTube-Manager.
+- Clips, die mit einer fehlenden Hookline gerendert wurden, müssen nach dem Update erneut aus dem Editor gerendert werden.

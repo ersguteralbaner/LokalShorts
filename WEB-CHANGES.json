@@ -334,6 +334,232 @@
       "UPDATE-0.1.40.txt"
     ]
   },
+  "local_release_0.1.41": {
+    "description": "Add optional Pexels cutscenes for video jobs and the clip editor.",
+    "files": [
+      "Setup.cmd",
+      "Setup.ps1",
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "server/api.py",
+      "server/jobs.py",
+      "server/cutscenes_api.py",
+      "core/pipeline.py",
+      "video_editor/cutscenes.py",
+      "tests/test_cutscenes_041.py",
+      "ui/src/renderer/src/components/CutscenesPanel.tsx",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "ui/src/renderer/src/components/queue/AddVideos.tsx",
+      "ui/src/renderer/src/components/queue/QueueItemSettings.tsx",
+      "ui/src/renderer/src/lib/api.ts",
+      "ui/src/renderer/src/lib/types.ts",
+      "UPDATE-0.1.41.txt"
+    ]
+  },
+  "local_release_0.1.42": {
+    "description": "Use Pixabay for new stock searches and retain local stock media.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "server/api.py",
+      "server/cutscenes_api.py",
+      "core/pipeline.py",
+      "video_editor/cutscenes.py",
+      "tests/test_pixabay_042.py",
+      "ui/src/renderer/src/components/CutscenesPanel.tsx",
+      "UPDATE-0.1.42.txt"
+    ]
+  },
+  "local_release_0.1.43": {
+    "description": "Add mood-based soundtrack suggestions, search and upload to the audio tab.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "server/api.py",
+      "server/soundtrack_api.py",
+      "video_editor/export.py",
+      "video_editor/timeline.py",
+      "ui/src/renderer/src/components/SoundtrackPanel.tsx",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "ui/src/renderer/src/lib/types.ts",
+      "tests/test_soundtrack_043.py",
+      "UPDATE-0.1.43.txt"
+    ]
+  },
+  "local_release_0.1.44": {
+    "description": "Play soundtrack previews locally with byte-range support.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "server/soundtrack_api.py",
+      "ui/src/renderer/src/components/SoundtrackPanel.tsx",
+      "tests/test_soundtrack_preview_044.py",
+      "UPDATE-0.1.44.txt"
+    ]
+  },
+  "local_release_0.1.45": {
+    "description": "Preview stock videos before insertion and import local cutscenes.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "server/cutscenes_api.py",
+      "video_editor/cutscenes.py",
+      "ui/src/renderer/src/components/CutscenesPanel.tsx",
+      "tests/test_cutscenes_preview_045.py",
+      "UPDATE-0.1.45.txt"
+    ]
+  },
+  "local_release_0.1.46": {
+    "description": "Remember stock cutscenes by transcript keyword and shorten context render paths.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "server/jobs.py",
+      "server/cutscenes_api.py",
+      "video_editor/cutscenes.py",
+      "ui/src/renderer/src/components/CutscenesPanel.tsx",
+      "ui/src/renderer/src/lib/types.ts",
+      "tests/test_cutscene_keywords_046.py",
+      "UPDATE-0.1.46.txt"
+    ]
+  },
+  "local_release_0.1.47": {
+    "description": "Restore the chosen editor playback rate after replacing or reloading a preview.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "ui/src/renderer/src/components/EditorModal.tsx",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "UPDATE-0.1.47.txt"
+    ]
+  },
+  "local_release_0.1.48": {
+    "description": "Seek the left editor preview when clicking an inserted cutscene.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "ui/src/renderer/src/components/CutscenesPanel.tsx",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "UPDATE-0.1.48.txt"
+    ]
+  },
+  "local_release_0.1.49": {
+    "description": "Save stock cutscenes with comma-separated keywords and suggest transcript matches.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "server/cutscenes_api.py",
+      "video_editor/cutscenes.py",
+      "ui/src/renderer/src/components/CutscenesPanel.tsx",
+      "tests/test_cutscene_aliases_049.py",
+      "UPDATE-0.1.49.txt"
+    ]
+  },
+  "local_release_0.1.50": {
+    "description": "Clear previous stock previews and also search saved cutscenes by the typed query.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "ui/src/renderer/src/components/CutscenesPanel.tsx",
+      "UPDATE-0.1.50.txt"
+    ]
+  },
+  "local_release_0.1.51": {
+    "description": "Center hook titles outside captions and faces and end them when the CTA starts.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "core/pipeline.py",
+      "video_editor/hook_placement.py",
+      "video_editor/c2a.py",
+      "ui/src/renderer/src/lib/types.ts",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "ui/src/renderer/src/components/LiveTextOverlay.tsx",
+      "tests/test_hook_caption_cta_051.py",
+      "tests/test_render_fast_031.py",
+      "UPDATE-0.1.51.txt"
+    ]
+  },
+  "local_release_0.1.52": {
+    "description": "Add zoom and pan to the original context timeline.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "ui/src/renderer/src/components/LocalShortsContext.tsx",
+      "UPDATE-0.1.52.txt"
+    ]
+  },
+  "local_release_0.1.53": {
+    "description": "Preserve manual hook placement and report automatic hook rendering accurately.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "core/pipeline.py",
+      "video_editor/overlay.py",
+      "video_editor/hook_placement.py",
+      "video_editor/c2a.py",
+      "server/jobs.py",
+      "server/send_queue.py",
+      "ui/src/renderer/src/lib/types.ts",
+      "ui/src/renderer/src/lib/api.ts",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "ui/src/renderer/src/pages/SendQueue.tsx",
+      "tests/test_hook_caption_cta_051.py",
+      "tests/test_hook_manager_053.py",
+      "UPDATE-0.1.53.txt"
+    ]
+  },
+  "local_release_0.1.54": {
+    "description": "Responsive navigation, dashboard and editing tools for phones and tablets.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "ui/src/renderer/src/App.tsx",
+      "ui/src/renderer/src/theme.css",
+      "ui/src/renderer/src/components/EditorModal.tsx",
+      "ui/src/renderer/src/components/TimelineEditor.tsx",
+      "ui/src/renderer/src/components/ClipEditor.tsx",
+      "ui/src/renderer/src/pages/ClipStudio.tsx",
+      "ui/src/renderer/src/pages/Dashboard.tsx",
+      "UPDATE-0.1.54.txt"
+    ]
+  },
+  "local_release_0.1.55": {
+    "description": "Shot-aware Auto and Podcast framing, speaker timing, reaction player detection and CUDA cut timeout.",
+    "files": [
+      "scripts/check_web_release.py",
+      "start_web.py",
+      "server/browser_web.py",
+      "core/pipeline.py",
+      "video/direction.py",
+      "video/tracker.py",
+      "video/podcast.py",
+      "video/cropper.py",
+      "video/cutter.py",
+      "analysis/clip_boundaries.py",
+      "gaming/detect.py",
+      "gaming/layout.py",
+      "gaming/run.py",
+      "tests/test_direction_055.py",
+      "tests/test_gaming.py",
+      "tests/test_tracker_cuts.py",
+      "UPDATE-0.1.55.txt"
+    ]
+  },
   "local_release_0.1.9": {
     "description": "Remove built-in branded end cards permanently",
     "modified_files": [

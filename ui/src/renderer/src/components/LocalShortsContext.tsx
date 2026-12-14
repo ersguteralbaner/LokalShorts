@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { API_BASE } from '../lib/api'
 
 export type SourceRange = [number, number]
 interface Block { index: number; start: number; end: number }
 interface ContextInfo { start: number; end: number; duration: number; blocks?: Block[] }
+interface TimelineWindow { start: number; span: number }
 
 function timecode(t: number): string {
   const centiseconds = Math.round(t * 100)
@@ -28,10 +29,48 @@ export default function LocalShortsContext({ clipId, busy, onExpand }: {
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
   const [jobId, setJobId] = useState<number | null>(null)
+  const [viewport, setViewport] = useState<TimelineWindow | null>(null)
   const video = useRef<HTMLVideoElement>(null)
+  const timeline = useRef<HTMLDivElement>(null)
   const destination = useRef<{ time: number; play: boolean } | null>(null)
   const previewEnd = useRef<number | null>(null)
   const api = `${API_BASE}/localshorts/context/${clipId}`
+  const duration = info?.duration ?? 0
+  const span = Math.min(duration, viewport?.span ?? duration)
+  const from = Math.min(viewport?.start ?? 0, Math.max(0, duration-span))
+  const to = from+span
+  const zoomed = span < duration
+
+  const zoomAt = useCallback((factor: number, anchor: number, fraction = .5): void => {
+    if (duration <= 0) return
+    setViewport(current => {
+      const next = Math.min(duration, Math.max(Math.min(2,duration),(current?.span ?? duration)*factor))
+      if (next >= duration) return null
+      return { span:next, start:Math.max(0,Math.min(duration-next,anchor-next*fraction)) }
+    })
+  }, [duration])
+
+  useEffect(() => {
+    const element = timeline.current
+    if (!element || !open || !span) return
+    const wheel = (event: WheelEvent): void => {
+      if ((!event.ctrlKey && !event.metaKey) || !event.deltaY) return
+      const bounds = element.getBoundingClientRect()
+      if (!bounds.width) return
+      event.preventDefault()
+      const fraction = Math.max(0, Math.min(1, (event.clientX-bounds.left)/bounds.width))
+      zoomAt(event.deltaY < 0 ? .7 : 1/.7, from+span*fraction, fraction)
+    }
+    element.addEventListener('wheel',wheel,{passive:false})
+    return () => element.removeEventListener('wheel',wheel)
+  }, [open,from,span,zoomAt])
+
+  const reveal = (time: number): void => {
+    setViewport(current => {
+      if (!current || (time >= current.start && time <= current.start+current.span)) return current
+      return { ...current, start:Math.max(0,Math.min(duration-current.span,time-current.span/2)) }
+    })
+  }
 
   useEffect(() => {
     if (!open) return
@@ -49,6 +88,9 @@ export default function LocalShortsContext({ clipId, busy, onExpand }: {
       setCursor(start)
       setBlock(initialBlock)
       setInfo(timeline)
+      setViewport(current => current && current.span < timeline.duration
+        ? { ...current, start:Math.max(0,Math.min(timeline.duration-current.span,start-current.span/2)) }
+        : null)
     }).catch(error => { if (active) setMessage(String(error)) })
     return () => { active = false }
   }, [open, api, reload])
@@ -94,6 +136,7 @@ export default function LocalShortsContext({ clipId, busy, onExpand }: {
     }
     setMessage('')
     setCursor(t)
+    reveal(t)
     destination.current = { time: t, play }
     if (next?.index !== block?.index) setBlock(next)
     else moveVideo(t, play)
@@ -128,10 +171,12 @@ export default function LocalShortsContext({ clipId, busy, onExpand }: {
     }
   }
 
-  const band = (a: number, b: number, color: string): JSX.Element => {
-    const total = Math.max(1, info?.duration ?? 1)
+  const band = (a: number, b: number, color: string): JSX.Element | null => {
+    const lo = Math.max(a,from)
+    const hi = Math.min(b,to)
+    if (hi <= lo || !span) return null
     return <span aria-hidden className={`absolute inset-y-0 rounded-sm ${color}`}
-      style={{ left: `${100 * a / total}%`, width: `${100 * (b - a) / total}%` }} />
+      style={{ left: `${100*(lo-from)/span}%`, width: `${100*(hi-lo)/span}%` }} />
   }
 
   return <section data-original-context tabIndex={0} className="border border-raised/60 rounded-lg p-3 space-y-3"
@@ -156,6 +201,7 @@ export default function LocalShortsContext({ clipId, busy, onExpand }: {
             if (!el || destination.current) return
             const time = Math.min(block?.end ?? info.duration, el.currentTime + (block?.start ?? 0))
             setCursor(time)
+            if (!el.paused && (time < from || time > to)) reveal(time)
             if (previewEnd.current !== null && time >= previewEnd.current) {
               el.pause()
               previewEnd.current = null
@@ -166,17 +212,36 @@ export default function LocalShortsContext({ clipId, busy, onExpand }: {
             if (next && (previewEnd.current === null || next.start < previewEnd.current)) seek(next.start, true)
           }}
           onError={() => setMessage('Dieser Teil des Originals konnte nicht abgespielt werden.')} />
-        <div className="relative">
+        <div className="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Zoom im Originalkontext">
+          <button type="button" className="btn-ghost" aria-label="Zeitstrahl herauszoomen" disabled={!zoomed}
+            onClick={()=>zoomAt(2,cursor)}>−</button>
+          <button type="button" className="btn-ghost" aria-label="Zeitstrahl hineinzoomen" disabled={span<=Math.min(2,duration)}
+            onClick={()=>zoomAt(.5,cursor)}>+</button>
+          <button type="button" className="btn-ghost" disabled={!zoomed} onClick={()=>setViewport(null)}>Ganzes Video</button>
+          <span className="text-xs text-muted">Strg + Mausrad zum Zoomen</span>
+        </div>
+        <div ref={timeline} className="relative">
           <div className="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 rounded bg-raised pointer-events-none">
             {info.blocks?.map(b => <span key={b.index}>{band(b.start, b.end, 'bg-muted/25')}</span>)}
             {band(info.start, info.end, 'bg-accent')}
             {ranges.map(([a, b], i) => <span key={i}>{band(a, b, 'bg-amber-400')}</span>)}
             {valid && band(markIn, markOut, 'bg-amber-200/70')}
           </div>
-          <input type="range" min={0} max={info.duration} step={.01} value={cursor} aria-label="Position im Original"
-            className="relative z-10 block h-8 w-full appearance-none bg-transparent accent-white [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-1.5 [&::-webkit-slider-thumb]:rounded [&::-webkit-slider-thumb]:bg-white"
+          <input type="range" min={from} max={to} step={.01} value={Math.max(from,Math.min(to,cursor))} aria-label="Position im Original"
+            aria-valuetext={timecode(cursor)}
+            className={`relative z-10 block h-8 w-full appearance-none bg-transparent accent-white [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-1.5 [&::-webkit-slider-thumb]:rounded ${cursor < from || cursor > to ? '[&::-webkit-slider-thumb]:bg-transparent' : '[&::-webkit-slider-thumb]:bg-white'}`}
             onChange={event => { previewEnd.current = null; seek(event.target.valueAsNumber) }} />
         </div>
+        {zoomed && <>
+          <div className="flex justify-between font-mono text-xs text-muted">
+            {[from,from+span/2,to].map((time,i)=><span key={i}>{timecode(time)}</span>)}
+          </div>
+          <label className="flex items-center gap-3 text-xs text-muted">
+            Sichtfenster verschieben
+            <input type="range" className="min-w-0 flex-1 accent-accent" min={0} max={duration-span} step="any"
+              value={from} onChange={event=>setViewport({start:event.target.valueAsNumber,span})} />
+          </label>
+        </>}
         <div className="flex flex-wrap justify-between gap-2 text-xs text-muted">
           <span className="font-mono text-ink">{timecode(cursor)} / {timecode(info.duration)}</span>
           <span>Türkis: aktueller Clip · Gelb: Auswahl</span>

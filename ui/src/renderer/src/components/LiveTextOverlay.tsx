@@ -93,7 +93,9 @@ export default function LiveTextOverlay({
   // The hook burns at 0..seconds of the FINAL cut — convert the original-
   // timeline playhead to elapsed kept-time under the current edit.
   const elapsed = overlay.keep.reduce((acc, [a, b]) => acc + Math.max(0, Math.min(t, b) - a), 0) / (overlay.speed ?? 1)
-  const showHook = overlay.hook && overlay.hook.text && (overlay.hookEditing || elapsed <= overlay.hook.seconds)
+  const showHook = overlay.hook && overlay.hook.text &&
+    (overlay.hookCtaStart === undefined || elapsed < overlay.hookCtaStart) &&
+    (overlay.hookEditing || elapsed <= overlay.hook.seconds)
 
   const line = overlay.captions?.lines.find((l) => t >= l.start && t <= l.end)
   const st = overlay.captions?.style

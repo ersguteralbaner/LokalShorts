@@ -74,11 +74,20 @@ def cut_clip(
     if "h264_nvenc" in enc and source.is_file():
         gpu_cmd = _cuda_cut_command(cmd, vf_parts, source_probe(source))
     if gpu_cmd is not None:
-        result = subprocess.run(gpu_cmd, capture_output=True, text=True, cwd=workdir)
-        if result.returncode == 0:
-            print(f"      {output_path.name}: NVDEC / {'CUDA scale + CPU filters' if vf_parts else 'GPU frames'} / NVENC | {time.perf_counter()-started:.1f}s", flush=True)
-            return output_path
-        print("      CUDA cut failed — retrying standard decode/filter path", flush=True)
+        # Bound only the optional fast path. On a timeout, subprocess.run
+        # reaps FFmpeg before the next attempt opens the same staging file.
+        limit = max(90, round(2 * candidate.duration))
+        try:
+            result = subprocess.run(gpu_cmd, capture_output=True, text=True, cwd=workdir, timeout=limit)
+        except subprocess.TimeoutExpired:
+            print(f"      {output_path.name}: CUDA cut timed out after {limit}s, retrying with CPU decode", flush=True)
+            i = cmd.index("-hwaccel")
+            del cmd[i:i+2]
+        else:
+            if result.returncode == 0:
+                print(f"      {output_path.name}: NVDEC / {'CUDA scale + CPU filters' if vf_parts else 'GPU frames'} / NVENC | {time.perf_counter()-started:.1f}s", flush=True)
+                return output_path
+            print("      CUDA cut failed — retrying standard decode/filter path", flush=True)
     result = subprocess.run(cmd, capture_output=True, text=True, cwd=workdir)
     actual = enc[1]
 

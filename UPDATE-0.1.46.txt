@@ -1,0 +1,11 @@
+LokalShorts Kitty Web 0.1.46
+
+Cutscenes behalten den Suchbegriff und separat das originale Stichwort.
+„Merken“ speichert bereits geladene Videos und Bilder unter diesem
+Stichwort. Bei einer passenden Auswahl erscheinen sie unter
+„Gemerkte Cutscenes“. Auch ältere Cutscenes lassen sich nachträglich
+mit einem Stichwort versehen.
+
+Beim Erweitern des Originalkontexts verwendet der Renderauftrag
+einen kurzen Ausgabeordner. Die temporären B-Roll-Dateien bekommen
+kurze Namen, damit sie unter Windows am Ende ersetzt werden können.

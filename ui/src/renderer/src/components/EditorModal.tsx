@@ -230,21 +230,30 @@ export default function EditorView({
   }, [onClose])
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3">
+    <div className="editing-view space-y-4">
+      <div className="flex items-center gap-3 max-lg:gap-2 max-lg:flex-wrap">
         <button
           onClick={onClose}
           className="px-3 py-1.5 rounded-lg bg-raised text-sm hover:bg-raised/70"
         >
-          ← Back to clips
+          <span className="lg:hidden">← Clips</span><span className="hidden lg:inline">← Back to clips</span>
         </button>
-        <p className="font-semibold truncate inline-flex items-center gap-2">
+        <p className="font-semibold truncate inline-flex items-center gap-2 max-lg:order-last max-lg:w-full max-lg:text-sm">
           <Scissors size={15} /> Editing — {clip.title || clip.hook || 'Untitled clip'}
         </p>
+        <button type="button" className="lg:hidden px-3 py-1.5 rounded-lg bg-raised text-sm"
+          onClick={() => document.getElementById('editing-tools')?.scrollIntoView()}>
+          Werkzeuge ↓
+        </button>
         {/* Nothing at all when publishing is switched off in Settings. */}
         {ytEnabled && (
           <button
-            onClick={() => setTabRequest({ tab: 'youtube', n: (tabRequest?.n ?? 0) + 1 })}
+            onClick={() => {
+              setTabRequest({ tab: 'youtube', n: (tabRequest?.n ?? 0) + 1 })
+              if (window.matchMedia('(width < 64rem)').matches) {
+                requestAnimationFrame(() => document.getElementById('editing-tools')?.scrollIntoView())
+              }
+            }}
             className="ml-auto shrink-0 px-3 py-1.5 rounded-lg bg-raised text-sm hover:bg-raised/70 inline-flex items-center gap-1.5"
             title={t("Publish this clip to YouTube")}
           >
@@ -254,10 +263,10 @@ export default function EditorView({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 items-start">
-        <div className="lg:col-span-2 sticky top-6 space-y-2">
+        <div className="lg:col-span-2 lg:sticky lg:top-6 space-y-2">
           <div
             className={`relative mx-auto max-w-full ${
-              isLandscape ? 'w-full aspect-video' : 'h-[74vh] aspect-[9/16]'
+              isLandscape ? 'w-full aspect-video' : 'portrait-frame h-[74vh] aspect-[9/16]'
             }`}
           >
             <video
@@ -265,6 +274,7 @@ export default function EditorView({
               ref={videoRef}
               src={previewSrc ? `${API_BASE}${previewSrc}` : api.mediaUrl(clip.id)}
               controls
+              playsInline
               autoPlay
               className="absolute inset-0 w-full h-full object-contain rounded-xl bg-base"
               aria-label={t('Editing preview')}
@@ -300,6 +310,7 @@ export default function EditorView({
           <TimelineEditor
             clip={clip}
             videoRef={videoRef}
+            previewSrc={previewSrc}
             onChanged={onChanged}
             onPreview={setPreviewSrc}
             onLiveOverlay={setLiveOverlay}

@@ -180,6 +180,60 @@ def _trusted_look(intermediate: Path, cam, tracking: dict) -> str:
     return "elsewhere"
 
 
+def _reaction_faces(tracks, n, cam, width, height):
+    """Repeated face sightings outside the webcam, in source pixels."""
+    x, y, w, h = cam
+    result = []
+    for track in tracks.values():
+        if len(track.seen) < max(4, n * .15):
+            continue
+        for _, box in track.seen:
+            left, top, right, bottom = box
+            cx, cy = (left + right) / (2 * width), (top + bottom) / (2 * height)
+            if x <= cx <= x + w and y <= cy <= y + h:
+                continue
+            if right - left >= width * .045:
+                result.append(box)
+    return result
+
+
+def _desktop_pair(intermediate, tracks, ids, n, w, h):
+    """The speaker in an embedded player can be louder than a silent host.
+
+    Only overrule speech with two independent visual cues: a stationary
+    corner camera and a separate, central player with a quiet surround.
+    """
+    frames = None
+    for tid in ids:
+        track = tracks[tid]
+        if len(track.seen) < .7 * n:
+            continue
+        box, overlay = detect.webcam_box(track, w, h)
+        x, y, a, b = box
+        if not overlay or min(x, 1-x-a) > .12 or min(y, 1-y-b) > .18:
+            continue
+        subjects = _reaction_faces(tracks, n, box, w, h)
+        if not subjects:
+            continue
+        if frames is None:
+            frames = detect.stills(intermediate)
+        player = detect.embedded_video(frames, subjects, box, w, h)
+        if not player:
+            continue
+        px, py, pw, ph = player
+        if not (px < .5 < px+pw and py < .5 < py+ph):
+            continue
+        if x < px+pw and x+a > px and y < py+ph and y+b > py:
+            continue
+        # A little headroom within the camera, keeping its lower edge
+        # above chat and away from the adjacent video.
+        top = max(0., y - b * .35)
+        if y >= py+ph:
+            top = max(top, py+ph)
+        return [x, top, a, y+b-top], player
+    return None, None
+
+
 def render(intermediate: Path, output: Path, g: dict, config: dict, ass_path: Path | None = None,
            vf_extra: str = "", normalize: bool = True) -> dict | None:
     """Render one clip in its gaming layout. Returns the settings to keep with
@@ -190,6 +244,9 @@ def render(intermediate: Path, output: Path, g: dict, config: dict, ass_path: Pa
     whole = bool(config.get("clips", {}).get("whole"))
     tracking = config["tracking"]
     use = None
+    player = None
+    auto_main = (not whole and not g.get("game_box") and g.get("game_align", "center") == "center"
+                 and not g.get("cam2") and not g.get("ui_box"))
     look_again = False
     if g.get("by") in TRUSTED:
         seen = _trusted_look(intermediate, cam, tracking)
@@ -203,7 +260,11 @@ def render(intermediate: Path, output: Path, g: dict, config: dict, ass_path: Pa
         tracks, w, h, fps, duration, n = detect.sample_tracks(intermediate, tracking["detector"],
                                                              tracking["sample_fps"])
         ids = detect.candidates(tracks, n)
-        if cam and ids and detect.present_at(tuple(cam), tracks, ids, w, h):
+        if auto_main and ids and len(tracks) > 1:
+            use, player = _desktop_pair(intermediate, tracks, ids, n, w, h)
+        if use:
+            print("      Reaction: corner camera and separate video player detected")
+        elif cam and ids and detect.present_at(tuple(cam), tracks, ids, w, h):
             use = cam
         elif ids:
             finding = detect.judge(tracks, n, w, h, detect.speaking_scores(intermediate, tracks, ids, duration, fps))
@@ -240,7 +301,15 @@ def render(intermediate: Path, output: Path, g: dict, config: dict, ass_path: Pa
             head = detect.head_in_box(intermediate, tuple(settings[role]), detector)
             if head is not None:
                 heads[role] = head
-    p = layout.plan(src_w, src_h, settings, heads)
+    plan_settings = settings
+    if player:
+        plan_settings = {**settings, "game_box": player}
+    elif (use and g.get("by") not in TRUSTED and not whole and not g.get("game_box")
+            and g.get("game_align", "center") == "center"):
+        subjects = _reaction_faces(tracks, n, use, src_w, src_h)
+        if subjects:
+            plan_settings = {**settings, "_subjects": subjects}
+    p = layout.plan(src_w, src_h, plan_settings, heads)
     compose.render(intermediate, output, p, ass_path=ass_path, vf_extra=vf_extra, normalize=normalize)
     face = None
     cam_el = p.element("cam")

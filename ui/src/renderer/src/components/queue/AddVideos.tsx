@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ClipDurationFields from './ClipDurationFields'
+import { CutscenesProvider } from '../CutscenesPanel'
 import { api } from '../../lib/api'
 import type { CaptionStyle, JobOptions, PipelineChoice } from '../../lib/types'
 import CaptionStyleControls, { DEFAULT_CAPTION_STYLE } from '../CaptionStyleControls'
@@ -66,6 +67,7 @@ interface Slot {
 
 type ToggleKey =
   | 'captions'
+  | 'auto_cutscenes'
   | 'long_clips'
   | 'podcast'
   | 'vertical_live'
@@ -84,6 +86,8 @@ const LAYOUT_MODES = ['podcast', 'vertical_live', 'gaming', 'longform'] as const
  *  "Caption style" button can sit immediately beside it, where it belongs —
  *  it configures that switch and nothing else. */
 const TOGGLES: { key: ToggleKey; label: string; hint: string; title: string }[] = [
+  { key: 'auto_cutscenes', label: 'Automatische Cutscenes', hint: '',
+    title: 'KI sucht passende Pexels-Medien für kurze Einblendungen. Den Pexels-Schlüssel kannst du vor dem Start hinterlegen.' },
   {
     key: 'long_clips',
     label: '60s+',
@@ -316,6 +320,7 @@ export function seedOptions(): JobOptions {
     caption_style: savedStyle()
   }
   if (localStorage.getItem(PREF.long_clips) === 'true') o.long_clips = true
+  if (localStorage.getItem('generate-auto-cutscenes') === 'true') o.auto_cutscenes = true
   if (localStorage.getItem(PREF.podcast) === 'true') o.podcast = true
   if (localStorage.getItem(PREF.longform) === 'true') {
     o.longform = {
@@ -643,7 +648,11 @@ export default function AddVideos({ onAdded }: { onAdded?: () => void }): JSX.El
 
   const toggle = (o: JobOptions, key: ToggleKey, on: boolean): JobOptions => {
     const next = { ...o }
-    if (key === 'captions') next.captions = on
+    if (key === 'auto_cutscenes') {
+      next.auto_cutscenes = on
+      localStorage.setItem('generate-auto-cutscenes', String(on))
+    }
+    else if (key === 'captions') next.captions = on
     else if (key === 'long_clips') {
       if (on) next.long_clips = true
       else delete next.long_clips
@@ -828,6 +837,7 @@ export default function AddVideos({ onAdded }: { onAdded?: () => void }): JSX.El
   }
 
   const isOn = (o: JobOptions, key: ToggleKey): boolean => {
+    if (key === 'auto_cutscenes') return Boolean(o.auto_cutscenes)
     if (key === 'captions') return o.captions !== false
     if (key === 'long_clips') return Boolean(o.long_clips)
     if (key === 'podcast') return Boolean(o.podcast)
@@ -1365,6 +1375,7 @@ export default function AddVideos({ onAdded }: { onAdded?: () => void }): JSX.El
           </button>
         </div>
 
+        {slots.some(slot=>slot.options.auto_cutscenes) && <CutscenesProvider />}
         {wantsWatermark && <BrandingEditor />}
       </div>
 

@@ -1,0 +1,12 @@
+LokalShorts Kitty Web 0.1.42
+
+Stock-Cutscenes suchen jetzt Bilder und Videos bei Pixabay. In der App
+„Pixabay einrichten“ öffnen und den API-Schlüssel speichern. Alternativ
+kann vor dem Start PIXABAY_API_KEY gesetzt werden. Der Schlüssel steht
+nach dem Login auf https://pixabay.com/api/docs/.
+
+Die Suche speichert Antworten für 24 Stunden. Pro gestarteter Analyse
+wird für bis zu sechs Clips jeweils eine automatische Einblendung
+gesucht. Im Editor stehen Anklicken im Transkript, Stock-Suche und
+KI-Vorschläge für alle Clips bereit. Bereits lokal gespeicherte
+Einblendungen aus früheren Builds bleiben verwendbar.

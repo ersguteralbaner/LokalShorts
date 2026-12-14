@@ -1,0 +1,11 @@
+LokalShorts Kitty Web 0.1.51
+
+Hooklines erscheinen mittig, bevorzugt knapp oberhalb der Captions.
+Wenn diese Position belegt ist, sucht LokalShorts eine freie Stelle
+weiter oben. Der Render reserviert den Caption-Bereich und weicht
+erkannten Gesichtern in der fertig zugeschnittenen Aufnahme aus.
+Wenn keine freie Position gefunden wird, entfällt die Hookline.
+
+Bei aktivem Call-to-Action endet die Hookline spätestens beim Beginn
+des Overlays. Die konfigurierte CTA-Dauer zählt, auch wenn die Hookline
+auf dauerhaft gestellt ist. Betroffene Clips erneut rendern.

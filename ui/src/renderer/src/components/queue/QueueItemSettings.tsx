@@ -62,6 +62,7 @@ export default function QueueItemSettings({
   const [captions, setCaptions] = useState(s.captions !== false)
   const [transcriptOnly,setTranscriptOnly] = useState(!!s.transcript_only)
   const [longClips, setLongClips] = useState(Boolean(s.long_clips))
+  const [autoCutscenes, setAutoCutscenes] = useState(Boolean(s.auto_cutscenes))
   const [minimum, setMinimum] = useState(s.min_clip_seconds)
   const [maximum, setMaximum] = useState(s.max_clip_seconds)
   const [podcast, setPodcast] = useState(Boolean(s.podcast))
@@ -109,6 +110,8 @@ export default function QueueItemSettings({
       const patch: Partial<JobOptions> & { clear?: string[] } = { captions, transcript_only: transcriptOnly }
       if (longClips) patch.long_clips = true
       else clear.push('long_clips')
+      if (autoCutscenes) patch.auto_cutscenes = true
+      else clear.push('auto_cutscenes')
       if (minimum === undefined) clear.push('min_clip_seconds')
       else patch.min_clip_seconds = minimum
       if (maximum === undefined) clear.push('max_clip_seconds')
@@ -163,6 +166,7 @@ export default function QueueItemSettings({
     captions,
     transcriptOnly,
     longClips,
+    autoCutscenes,
     minimum,
     maximum,
     podcast,
@@ -237,6 +241,7 @@ export default function QueueItemSettings({
       <p className="label">{t(heading)}</p>
       <ClipDurationFields minimum={minimum} maximum={maximum} long={longClips}
         onMinimum={setMinimum} onMaximum={setMaximum} />
+      {toggle('Automatische Cutscenes', '', autoCutscenes, setAutoCutscenes, 'Passende Stock-Einblendungen zum Transkript suchen')}
       <div className="flex gap-x-5 gap-y-2 flex-wrap">
         {toggle('Captions', '', captions, setCaptions, 'Burn captions into this video’s clips')}
         {toggle('Nur Transkript', '', transcriptOnly, setTranscriptOnly, 'Keine Audio-, Bild- oder Zuschaueranalyse')}

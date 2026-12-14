@@ -1,7 +1,15 @@
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
-. "$PSScriptRoot\Windows-Tools.ps1"
 try {
+    $shortExample = Join-Path $env:USERPROFILE 'LokalShorts-041'
+    if ($PSScriptRoot -match '[\\/][^\\/]+\.zip(?:\.[^\\/]+)?[\\/]') {
+        throw "Setup wurde aus einer ZIP-Vorschau gestartet. Das komplette ZIP zuerst nach '$shortExample' entpacken und Setup.cmd dort ausfuehren."
+    }
+    . "$PSScriptRoot\Windows-Tools.ps1"
+    $pipCheckPath = Join-Path $PSScriptRoot '.venv\Lib\site-packages\pkg_resources\tests\data\my-test-package_unpacked-egg\my_test_package-1.0-py3.7.egg'
+    if ($pipCheckPath.Length -ge 260) {
+        Write-Warning "Der Installationspfad kann fuer Python-Abhaengigkeiten zu lang sein. Bei WinError 206 das ZIP z. B. nach '$shortExample' entpacken."
+    }
     Refresh-WebPath
     $venv = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
     if (-not (Test-Path -LiteralPath $venv)) {
@@ -15,8 +23,8 @@ try {
     $python = Get-WebVenvPython
     Write-Host "Eigene Python-Umgebung: $python"
     Add-WebRuntimePath
-    $node = Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue
-    $npm = Get-Command npm.cmd -CommandType Application -ErrorAction SilentlyContinue
+    $node = Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    $npm = Get-Command npm.cmd -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $node -or -not $npm) { throw 'Node.js 22 LTS/npm fehlt. Node.js von nodejs.org installieren und Setup erneut starten.' }
     Invoke-WebChecked $node.Source @('-e',"if (+process.versions.node.split('.')[0] < 22) process.exit(1)") 'Node.js-Version (mindestens 22)'
     Invoke-WebChecked $python @('-m','pip','install','--upgrade','pip') 'pip-Update'

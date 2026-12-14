@@ -533,7 +533,12 @@ export default function ClipStudio({
                   key={clip.id}
                   clip={clip}
                   selected={clip.id === selectedClip}
-                  onClick={() => setSelectedClip(clip.id)}
+                  onClick={() => {
+                    setSelectedClip(clip.id)
+                    if (window.matchMedia('(width < 80rem)').matches) {
+                      requestAnimationFrame(() => document.getElementById('selected-preview')?.scrollIntoView())
+                    }
+                  }}
                   onDelete={() => deleteClip(clip.id)}
                   onToggleExported={() => toggleExported(clip)}
                   onPublish={() => setPublishOne(clip)}
@@ -561,12 +566,15 @@ export default function ClipStudio({
               clip grid scrolls; its containing block is the tall grid, giving
               it room to travel (an inner sticky can't — the cell is only as
               tall as its content). */}
-          <div className="xl:col-span-2 self-start xl:sticky xl:top-6 xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
+          <div id="selected-preview" className="xl:col-span-2 self-start xl:sticky xl:top-6 xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
             {current ? (
               <ClipEditor
                 clip={current}
                 onChanged={() => activeVideo && refreshClips(activeVideo)}
-                onOpenEditor={() => setEditingClipId(current.id)}
+                onOpenEditor={() => {
+                  setEditingClipId(current.id)
+                  document.querySelector('main')?.scrollTo(0, 0)
+                }}
                 onPublish={publishReady ? () => setPublishOne(current) : undefined}
               />
             ) : (

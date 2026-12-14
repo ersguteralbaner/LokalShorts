@@ -433,7 +433,7 @@ def test_the_pipeline_passes_the_settings_and_they_default_to_on(settings, passe
               "paths": {"data_dir": str(tmp_path)},
               "tracking": {"detector": "yolov8n-pose.pt", "sample_fps": 8, **settings}}
     pipeline._render_files(tmp_path / "source.mp4", ClipCandidate(start=10.0, end=40.0, score=80),
-                           [], tmp_path / "clips", config)
+                           [], tmp_path / "clips", config, {"c2a": {"enabled": False}})
     assert seen["shot_aware"] is passed[0] and seen["no_subject"] == passed[1]
 
 

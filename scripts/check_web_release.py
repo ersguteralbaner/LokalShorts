@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.1.40'
+VERSION = '0.1.55'
 
 
 def verify_release(root=ROOT):

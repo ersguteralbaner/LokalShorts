@@ -65,3 +65,91 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+.mobile-header { display: none; }
+
+@media (width < 64rem) {
+  .app-shell { height: 100dvh; flex-direction: column; }
+  .mobile-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .25rem .875rem .25rem .5rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-raised);
+  }
+  .mobile-header button {
+    width: 44px;
+    height: 44px;
+    border-radius: .625rem;
+    background: var(--color-raised);
+    font-size: 1.35rem;
+  }
+  #app-navigation { display: none; }
+  #app-navigation[data-open="true"] {
+    display: flex;
+    overflow-y: auto;
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    padding-block: .75rem;
+  }
+  #app-navigation[data-open="true"] + main,
+  #app-navigation > div:first-child { display: none; }
+  #app-navigation > * { flex-shrink: 0; }
+  main > .p-6 { padding: .875rem; flex-shrink: 0; }
+  main > .p-6, main .card { overflow-wrap: anywhere; min-width: 0; }
+  main .card { padding: .875rem; }
+  main :is(.input, .btn-ghost, .btn-accent, label, audio) { max-width: 100%; }
+  main :is(.input, .btn-ghost, .btn-accent), .editing-view .bg-raised:is(button) { min-height: 42px; }
+  main :is(input, select, textarea).input { font-size: 16px; }
+  main input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; }
+  main input[type="range"] { max-width: 100%; min-height: 32px; }
+  main :is(.min-w-64, .min-w-72) { min-width: min(100%, 16rem); }
+  main .flex.justify-between:not(.flex-col) { flex-wrap: wrap; row-gap: .5rem; }
+  main[data-page="models"] table { display: block; overflow-x: auto; }
+  main[data-page="dashboard"] > .h-full { height: auto; }
+  .dashboard-pool, .dashboard-pool > .grid { flex: none; }
+  .dashboard-pool > .grid { grid-auto-rows: minmax(16rem, auto); }
+  .dashboard-pool > .grid > section { max-height: 65dvh; }
+  .dashboard-pool > .grid > section:last-child { height: 22rem; }
+  .dashboard-pool > div:last-child { min-height: 18rem; }
+  .dashboard-pool [role="separator"] { display: none; }
+  .processed-videos :is(table, tbody, tr, td) { display: block; }
+  .processed-videos thead { display: none; }
+  .processed-videos tr[data-video-row] {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: .375rem .75rem;
+    padding-block: .875rem;
+  }
+  .processed-videos tr[data-video-row] td { padding: 0; text-align: left; min-width: 0; max-width: 100%; }
+  .processed-videos td:nth-child(1) { grid-column: 1 / 3; }
+  .processed-videos td:nth-child(2) { grid-column: 1 / -1; font-weight: 600; }
+  .processed-videos td:nth-child(2) button { white-space: normal; max-width: 100%; }
+  .processed-videos td:nth-child(6) { grid-area: 1 / 3; text-align: right; }
+  .processed-videos td:last-child button { min-width: 36px; min-height: 36px; }
+  .editing-view .portrait-frame { width: min(100%, 30.375svh); height: auto; }
+  .editing-view .timeline-zoom button { min-width: 42px; }
+  .editing-view .trim-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trim-actions button { justify-content: center; }
+  .trim-actions > span { grid-column: 1 / -1; }
+  #editing-tools { scroll-margin-top: .75rem; }
+  .editing-view .flex:has(> label) { flex-wrap: wrap; }
+  .editing-view :is(label, button, select) { max-width: 100%; }
+}
+@media (width < 40rem) {
+  main > .p-6 { padding: .75rem; }
+  main h2.text-2xl { font-size: 1.25rem; }
+  main[data-page="studio"] .group > button.absolute { opacity: 1; }
+  main[data-page="studio"] .group > button[aria-pressed].absolute:has(+ button.top-2) { right: 2.75rem; }
+  main[data-page="studio"] [role="listbox"] { position: static; max-width: 100%; min-width: 0; }
+  main[data-page="studio"] .relative:has(> [role="listbox"]) { width: 100%; }
+  main[data-page="studio"] button[aria-haspopup="listbox"] { min-height: 42px; }
+  main[data-page="studio"] [role="group"] > button { min-height: 38px; }
+  .editing-view > div:first-child button { padding-inline: .5rem; }
+  main[data-page="studio"] .group > button.absolute svg { width: 17px; height: 17px; }
+  .editing-view .flex:has(> .input) { flex-wrap: wrap; }
+  .editing-view > .grid { gap: .875rem; }
+}

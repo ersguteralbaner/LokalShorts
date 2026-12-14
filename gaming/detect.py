@@ -453,6 +453,47 @@ def stills(clip_path: Path, n: int = 6) -> list:
     return [_grey(f) for f in _spread_frames(clip_path, n)]
 
 
+def embedded_video(frames, subjects, cam, width, height):
+    """Find a moving player on a mostly static desktop, away from the webcam.
+
+    Require a dense rectangle, quiet margins and recurring faces. A moving
+    object in full-screen gameplay should never become the entire game crop.
+    """
+    if len(frames) < 4 or not subjects:
+        return None
+    import cv2
+
+    h, w = frames[0].shape
+    moving = (np.ptp(np.stack(frames), axis=0) > 16).astype(np.uint8)
+    cx, cy, cw, ch = cam
+    moving[int(cy*h):round((cy+ch)*h), int(cx*w):round((cx+cw)*w)] = 0
+    kernel = np.ones((5, 5), np.uint8)
+    mask = cv2.morphologyEx(moving, cv2.MORPH_OPEN, kernel)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
+    stats = cv2.connectedComponentsWithStats(mask)[2][1:]
+    faces = np.array(subjects) / [width, height, width, height]
+    px, py = (faces[:, 0] + faces[:, 2]) / 2, (faces[:, 1] + faces[:, 3]) / 2
+    for x, y, a, b, count in sorted(stats.tolist(), key=lambda s: -s[4]):
+        if not (.18*w <= a <= .78*w and .18*h <= b <= .92*h and .48 <= a/b <= 2.2):
+            continue
+        if count < .52*a*b or moving.sum() - moving[y:y+b, x:x+a].sum() > .045*w*h:
+            continue
+        if np.mean((x <= px*w) & (px*w < x+a) & (y <= py*h) & (py*h < y+b)) < .85:
+            continue
+        # All four sides need a sharp change in activity, even if a small
+        # part of a border is hidden by the streamer.
+        if min(moving[y:y+b, x:x+a][:, :8].mean(), moving[y:y+b, x:x+a][:, -8:].mean(),
+               moving[y:y+8, x:x+a].mean(), moving[y+b-8:y+b, x:x+a].mean()) < .18:
+            continue
+        if x < 6 or y < 6 or x+a+6 > w or y+b+6 > h:
+            continue
+        if max(moving[y:y+b, x-6:x].mean(), moving[y:y+b, x+a:x+a+6].mean(),
+               moving[y-6:y, x:x+a].mean(), moving[y+b:y+b+6, x:x+a].mean()) > .12:
+            continue
+        return [x/w, y/h, a/w, b/h]
+    return None
+
+
 def _edge(profile: np.ndarray, lo: int, hi: int, near: int) -> int | None:
     """The clear border in profile[lo:hi] nearest index `near`, else None.
     Going out from the streamer, the first border crossed is the webcam's
@@ -537,7 +578,7 @@ def snap_details(box: tuple, frames: list) -> tuple[tuple, list]:
 
 def head_in_box(clip_path: Path, box: tuple, model_name: str = "yolov8n-pose.pt", n: int = 8) -> tuple | None:
     """The streamer's head inside a webcam box over the clip, for framing
-    (gaming/framing.py): (centre x, top, chin) in source px, the median of n
+    (gaming/framing.py): (centre x, top, chin) in source px across n
     frames, or None when nobody shows in it.
 
     This is framing, not deciding who: the box is already the streamer's
@@ -563,7 +604,9 @@ def head_in_box(clip_path: Path, box: tuple, model_name: str = "yolov8n-pose.pt"
             x1, y1 = min(fw, int((x + 1.1 * w) * fw)), min(fh, int((y + 1.1 * h) * fh))
             if x1 - x0 < 16 or y1 - y0 < 16:
                 break
-            people = [d for d in _detect(model, frame[y0:y1, x0:x1], MIN_CONFIDENCE) if d[5] is not None]
+            people = [d for d in _detect(model, frame[y0:y1, x0:x1], MIN_CONFIDENCE)
+                      if d[5] is not None and x * fw <= x0 + d[5][0] <= (x + w) * fw
+                      and y * fh <= y0 + d[5][1] <= (y + h) * fh]
             if not people:
                 continue
             d = max(people, key=lambda d: d[4])            # the surest detection, never the biggest
@@ -571,7 +614,13 @@ def head_in_box(clip_path: Path, box: tuple, model_name: str = "yolov8n-pose.pt"
             heads.append((x0 + cx, y0 + top, y0 + chin))
     if not heads:
         return None
-    return tuple(float(v) for v in np.median(np.array(heads), axis=0))
+    center, top, chin = np.median(heads, axis=0)
+    if len(heads) >= 5:
+        # Include leaning and laughing, discarding one extreme at either end.
+        bounded = np.sort(heads, axis=0)[1:-1]
+        top, chin = bounded[0, 1], bounded[-1, 2]
+        center = (bounded[0, 0] + bounded[-1, 0]) / 2
+    return float(center), float(top), float(chin)
 
 
 def _head_of(d: tuple) -> tuple:

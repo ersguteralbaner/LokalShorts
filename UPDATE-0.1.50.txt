@@ -1,0 +1,7 @@
+LokalShorts Kitty Web 0.1.50
+
+Eine neue Suche oder ein Wechsel des Medientyps schließt die alte
+Cutscene-Vorschau. Gemerkte Cutscenes passen sowohl zum Stichwort
+aus dem Transkript als auch zum eingegebenen Suchbegriff.
+Sichtbare Favoriten erscheinen einmal, auch wenn sie in mehreren
+Bereichen vorkommen. Zeiten aus dem Transkript werden sauber gerundet.

@@ -63,9 +63,10 @@ def test_combined_hook_and_cta_real_render(tmp_path):
     h={**shorts_preset(),'text':'Ein guter Test','seconds':86400,'x':.5,'y':.13}
     apply_c2a(source, {'seconds':2}, {'video':{'encoder':'cpu'}}, hook=h,canvas=(270,480))
     early,late=frame(.5),frame(5.5)
-    for image in (early,late):
-        mask=image.crop((0,0,270,130)).convert('L').point(lambda v:255 if v>225 else 0)
-        assert mask.getbbox()
+    def hook_pixels(image):
+        return image.crop((0,0,270,130)).convert('L').point(lambda v:255 if v>225 else 0).getbbox()
+    assert hook_pixels(early)
+    assert not hook_pixels(late)
     assert ImageChops.difference(early.crop((0,150,270,480)),late.crop((0,150,270,480))).convert('L').point(lambda v:255 if v>20 else 0).getbbox()
     assert not ImageChops.difference(before.crop((0,150,270,480)),early.crop((0,150,270,480))).convert('L').point(lambda v:255 if v>20 else 0).getbbox()
     info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,duration','-of','json',str(source)]))

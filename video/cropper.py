@@ -446,6 +446,7 @@ class _ZoomComposer:
         self.crop_h = y1 - y0
         self.wash = None
         self.wash_frame = 0
+        self.previous_crop = None
 
     def frame(self, frame, frame_idx: int, center: float, width: float) -> memoryview:
         """The screen for one source frame: the crop centred on `center`,
@@ -456,6 +457,11 @@ class _ZoomComposer:
         cw = min(self.src_w, max(self.base_w, _even(width * self.src_w)))
         x0 = int(round(center * self.src_w - cw / 2))
         x0 = max(0, min(self.src_w - cw, x0))   # clamp inside the frame
+        if self.previous_crop is not None:
+            last_x, last_width = self.previous_crop
+            if abs(last_x - x0) > .12 * cw or abs(last_width - cw) > .05 * cw:
+                self.wash = None
+        self.previous_crop = (x0, cw)
         region = frame[self.y0:self.y1, x0:x0 + cw]
         if self.top or self.bottom:
             stale = frame_idx - self.wash_frame

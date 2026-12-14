@@ -34,6 +34,8 @@ def clean_hook(h):
         value = h.get(key, default)
         return value if isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value) else default
     out = {"text": str(h.get("text", "")).strip()[:120], "seconds": number("seconds", 3, 0.1, 86400)}
+    if h.get("placement") in ("manual", "auto"):
+        out["placement"] = h["placement"]
     if "x" in h or "y" in h:
         out.update(x=number("x", .5, .03, .97), y=number("y", .13, .03, .97))
     if "font" in h:

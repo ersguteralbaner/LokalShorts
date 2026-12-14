@@ -2,9 +2,9 @@
 
 A podcast is a sequence of SHOTS: it hard-cuts between camera angles, and
 every angle shows people at different positions and sizes. So the framing is
-decided shot by shot, the way the podcast itself is edited, and inside a shot
-it is ONE static, face-centred crop on ONE person. Nothing pans: every change
-of framing is a one-frame snap.
+decided shot by shot. The edited timeline uses video.direction to hold a
+steady frame for normal movements, follow larger ones and preserve inserts.
+The original static path remains available to callers without timing data.
 
 v5 keeps that and changes how the person and the cuts are found. v4 picked
 each shot's person by mouth motion, which a laughing or nodding listener wins
@@ -74,6 +74,7 @@ from video.asd import FPS as _ASD_FPS
 from video.capture import video_capture
 from video.cuts import ShotCuts
 from video.framing import small_gray
+from video.direction import Take, compose, join_frame
 
 # Read-only reuse of the tracker's detection machinery. Importing these
 # changes nothing about how the stream path behaves.
@@ -279,10 +280,13 @@ def analyze(
     clip_path: Path,
     model_name: str = "yolov8n-pose.pt",
     sample_fps: float = 8.0,
+    *,
+    timing=None,
 ) -> dict:
     """Shot-by-shot framing for a podcast clip.
 
-    Returns {"mode": "track", "path": [...], "face_y": ...} where the path is
+    With timing, return the composed path and zoom per take. Without timing
+    return {"mode": "track", "path": [...], "face_y": ...} where the path is
     a STEP function: two keys per segment (a shot, or a speaker's turn inside
     one) at its first and last frame, so it is flat inside a segment and every
     change is a one-frame snap. Rendered by the existing renderer unchanged."""
@@ -313,6 +317,8 @@ def analyze(
             h, w = frame.shape[:2]
             cur_small = small_gray(frame)
             k = reader.check(prev_small, cur_small, frame_idx - frame_step, frame_idx)
+            if timing and frame_idx:
+                k = k or join_frame(timing[1], frame_idx - frame_step, frame_idx, video_fps)
             if k is not None:
                 cuts.append(int(k))
             prev_small = cur_small
@@ -336,14 +342,21 @@ def analyze(
 
     segments: list[list] = []   # [first frame, end frame, x or None, y or None]
     switches = 0
+    takes = []
     for f0, f1 in shots:
         inside = [s for s in samples if f0 <= s[0] < f1]
         people = _people(inside, fps, w, h)
         cands = _candidates(people, len(inside))
         placed = []
         for fa, fb, tid in _shot_segments(clip_path, f0, f1, fps, people, cands, duration):
+            if timing is not None:
+                sightings = [] if tid is None else [
+                    (idx, box) for idx, _, _, box in people[tid].faces if fa <= idx < fb
+                ]
+                insert = tid is None and not people and (fb - fa) >= .65 * fps
+                takes.append(Take(fa, fb, sightings, hard_cut=fa == f0, insert=insert))
             if tid is None:
-                placed.append([fa, fb, None, None])
+                placed.append([fa, fb, .5 if timing is not None else None, None])
                 continue
             # The person's median face centre over the segment: a robust median,
             # so a stray sighting can't drag the crop.
@@ -371,7 +384,9 @@ def analyze(
         path.append((s[0] / fps, float(s[2])))
         path.append(((s[1] - 1) / fps, float(s[2])))
     print(f"      Podcast layout: {len(shots)} shot(s), {len(shots) - 1} cut(s), "
-          f"{switches} speaker switch(es) inside a shot; static face-centred framing")
+          f"{switches} speaker switch(es) inside a shot")
+    if timing is not None:
+        return compose(takes, w, h, fps, timing[0], path, podcast=True)
 
     ys = [s[3] for s in segments if s[3] is not None]
     face_y = round(float(np.median(ys)), 4) if ys else None

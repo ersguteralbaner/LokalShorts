@@ -40,6 +40,7 @@ API_VERSION = 1
 
 
 class ClipDurationOptions(BaseModel):
+    auto_cutscenes: bool | None = None
     min_clip_seconds: int | None = Field(default=None, ge=10, le=180, strict=True)
     max_clip_seconds: int | None = Field(default=None, ge=10, le=180, strict=True)
 
@@ -190,6 +191,7 @@ class AccountIn(BaseModel):
 
 
 class PreviewIn(BaseModel):
+    cutscenes: list[dict] | None = None
     edit: dict | None = None            # pending edit list from the editor
     caption_lines: list[dict] | None = None  # pending caption text, if changed
     crop: str | None = None             # pending layout (track/letterbox/center)
@@ -500,6 +502,12 @@ def _process_options(body, into: dict | None = None, data_dir: Path | None = Non
     chosen to rate or understand the moments or to suggest edits for the
     clips) must be installed."""
     payload: dict = dict(into or {})
+    if getattr(body,"auto_cutscenes",None) is not None:
+        payload["auto_cutscenes"] = body.auto_cutscenes
+        if body.auto_cutscenes and data_dir is not None:
+            from video_editor.cutscenes import api_key
+            if not api_key(data_dir):
+                raise HTTPException(400,"Für automatische Cutscenes zuerst den Pixabay-Schlüssel speichern.")
     if getattr(body, "transcript_only", None) is not None:
         payload["transcript_only"] = body.transcript_only
     if getattr(body, "whole", None) is not None:
@@ -1926,6 +1934,8 @@ def create_app(config: dict, settings_path: Path) -> FastAPI:
         opts = json.loads(row["render_opts"]) if row["render_opts"] else {}
         opts.setdefault("watermark", None)  # keep old unbranded clips unchanged
         opts["edit"] = body.edit  # pending edit (None = cleared)
+        if body.cutscenes is not None:
+            opts["cutscenes"] = body.cutscenes
         if body.caption_lines is not None:
             opts["caption_lines"] = body.caption_lines
         if body.crop:
@@ -2198,7 +2208,7 @@ def create_app(config: dict, settings_path: Path) -> FastAPI:
         return FileResponse(path, media_type="video/mp4", headers={"Cache-Control": "no-store"})
 
     @app.get("/clips/{clip_id}/words")
-    def clip_words(clip_id: int):
+    def clip_words(clip_id: int, approximate: bool = False):
         """Word-level Whisper timestamps within this clip (clip-relative
         seconds) — powers the editor's clickable transcript."""
         d = db()
@@ -2214,7 +2224,17 @@ def create_app(config: dict, settings_path: Path) -> FastAPI:
         from video.captions import clip_words as words_in_clip
 
         data = json.loads(tpath.read_text(encoding="utf-8"))
-        every = (w for seg in data.get("segments", []) for w in seg.get("words") or [])
+        def segment_words(segment):
+            if segment.get("words") or not approximate:
+                return segment.get("words") or []
+            text = segment["text"].split()
+            if not text:
+                return []
+            start,end = float(segment["start"]),float(segment["end"])
+            step = (end-start)/len(text)
+            return [{"start":start+i*step,"end":start+(i+1)*step,"word":word}
+                    for i,word in enumerate(text)]
+        every = (w for seg in data.get("segments", []) for w in segment_words(seg))
         return {"words": words_in_clip(every, row["start_s"], row["end_s"])}
 
     @app.get("/media/{clip_id}")
@@ -3358,6 +3378,9 @@ def create_app(config: dict, settings_path: Path) -> FastAPI:
 
     from server import localshorts_addons
     localshorts_addons.install(app, data_dir=data_dir, db=db, worker=worker, broadcaster=broadcaster, ffmpeg=ffmpeg, ffprobe=ffprobe, queue=queue)
+    from server import cutscenes_api, soundtrack_api
+    cutscenes_api.install(app,data_dir,db,config)
+    soundtrack_api.install(app,data_dir,db,config)
     if os.getenv("KITTY_WEB_MODE") == "1":
         from server.browser_web import install as install_browser
         install_browser(app, data_dir)

@@ -405,7 +405,7 @@ export default function Dashboard({
       {/* One pool of space, split between the cards and the assistant. The
           pool's own height does not depend on where the split falls, which is
           what makes the cap below stable. */}
-      <div ref={poolRef} className="flex-1 min-h-0 flex flex-col gap-5">
+      <div ref={poolRef} className="dashboard-pool flex-1 min-h-0 flex flex-col gap-5">
         <div className="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-2 gap-5">
         <section
           ref={videosCardRef}
@@ -446,7 +446,7 @@ export default function Dashboard({
             </div>
           </div>
 
-          <div ref={videosScrollRef} className="overflow-y-auto flex-1 min-h-0">
+          <div ref={videosScrollRef} className="processed-videos overflow-y-auto flex-1 min-h-0">
           {shown.length === 0 ? (
             <p className="text-muted text-sm">{t('Nothing yet - paste a link above to make your first clips.')}</p>
           ) : (
@@ -510,7 +510,7 @@ export default function Dashboard({
                           {v.status}
                         </span>
                       </td>
-                      <td className="py-2 text-right tabular-nums">{v.clip_count}</td>
+                      <td className="py-2 text-right tabular-nums">{v.clip_count}<span className="lg:hidden"> {t('Clips')}</span></td>
                       <td className="py-2 text-right tabular-nums text-muted">
                         {fmtTime(v.process_seconds)}
                       </td>

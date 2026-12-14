@@ -104,7 +104,7 @@ export default function ClipEditor({
       <video
         key={clip.id}
         src={api.mediaUrl(clip.id)}
-        controls
+        controls playsInline
         aria-label={`Preview of clip: ${clip.title || clip.hook || 'untitled'}. Captions are burned into the video.`}
         className="w-full rounded-lg bg-base max-h-96"
       />

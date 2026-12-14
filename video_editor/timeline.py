@@ -87,7 +87,7 @@ class EditList:
         if isinstance(m, dict) and str(m.get("path", "")).strip():
             music = {
                 "path": str(m["path"]).strip(),
-                "volume": max(0.0, min(1.0, float(m.get("volume", 0.25) or 0.25))),
+                "volume": max(0.0, min(1.0, float(m["volume"] if m.get("volume") is not None else 0.25))),
                 "duck": bool(m.get("duck", True)),
             }
 

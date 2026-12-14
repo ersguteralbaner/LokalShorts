@@ -263,6 +263,7 @@ export interface TranslationPreview {
  *  the editor preview so users see them without waiting for a render.
  *  Times are original-clip seconds; keep ranges map to the preview file. */
 export interface HookTitle {
+  placement?: 'auto' | 'manual'
   text: string
   seconds: number
   x?: number
@@ -297,6 +298,7 @@ export interface LiveOverlay {
   burned?: { lines: CaptionLine[]; style: Required<CaptionStyle> } | null
   burnedHook?: HookTitle | null
   hookEditing?: boolean
+  hookCtaStart?: number
   captionEditing?: boolean
   captionHitTargetOnly?: boolean
   speed?: number
@@ -378,6 +380,19 @@ export interface MutedWord {
 
 /** Non-destructive manual edits (Shorts editor). All times are seconds
  *  relative to the clip start, on the clip's ORIGINAL timeline. */
+export interface BackgroundMusic {
+  path: string
+  volume: number
+  duck: boolean
+  id?: string
+  title?: string
+  artist?: string
+  page?: string
+  license?: string
+  license_url?: string
+  credit?: string
+}
+
 export interface EditData {
   keep?: [number, number][]
   mutes: [number, number][]
@@ -388,7 +403,7 @@ export interface EditData {
   fade_out: number
   speed: number
   hook: HookTitle | null
-  music: { path: string; volume: number; duck: boolean } | null
+  music: BackgroundMusic | null
 }
 
 export interface Word {
@@ -398,6 +413,7 @@ export interface Word {
 }
 
 export interface RenderOpts {
+  cutscenes?: Cutscene[]
   hook_suggestion?: string
   crop?: 'track' | 'center' | 'bias_left' | 'bias_right' | 'letterbox'
   captions?: boolean
@@ -424,6 +440,7 @@ export interface RenderOpts {
   /** A Sports job's clip: its sport, so a re-render frames the ball again. */
   sport?: string
 }
+export interface Cutscene { id: string; start: number; end: number; query: string; keyword?: string }
 
 /** Normalized [x, y, width, height] of a region of the SOURCE frame. */
 export type FrameBox = [number, number, number, number]
@@ -512,6 +529,7 @@ export interface JobOptions {
   captions?: boolean
   caption_style?: CaptionStyle
   long_clips?: boolean
+  auto_cutscenes?: boolean
   min_clip_seconds?: number
   max_clip_seconds?: number
   podcast?: boolean
