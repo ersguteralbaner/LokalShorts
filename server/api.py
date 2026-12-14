@@ -3380,6 +3380,8 @@ def create_app(config: dict, settings_path: Path) -> FastAPI:
     localshorts_addons.install(app, data_dir=data_dir, db=db, worker=worker, broadcaster=broadcaster, ffmpeg=ffmpeg, ffprobe=ffprobe, queue=queue)
     from server import cutscenes_api, soundtrack_api
     cutscenes_api.install(app,data_dir,db,config)
+    from server import ai_cutscenes_api
+    ai_cutscenes_api.install(app,data_dir,db,config)
     soundtrack_api.install(app,data_dir,db,config)
     if os.getenv("KITTY_WEB_MODE") == "1":
         from server.browser_web import install as install_browser
